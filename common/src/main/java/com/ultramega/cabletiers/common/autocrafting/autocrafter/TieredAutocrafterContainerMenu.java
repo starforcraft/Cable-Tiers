@@ -10,7 +10,6 @@ import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.autocrafting.PatternInventory;
 import com.refinedmods.refinedstorage.common.autocrafting.PatternSlot;
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.AutocrafterContainerMenu;
-import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.AutocrafterData;
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.LockMode;
 import com.refinedmods.refinedstorage.common.support.AbstractBaseContainerMenu;
 import com.refinedmods.refinedstorage.common.support.FilteredContainer;
@@ -28,18 +27,24 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class TieredAutocrafterContainerMenu extends AbstractBaseContainerMenu {
-    private static final int PATTERN_SLOT_X = 8;
-    private static final int PATTERN_SLOT_Y = 20;
+    static final int PATTERN_SLOT_X = 8;
+    static final int PATTERN_SLOT_Y = 20;
+    static final int PATTERN_COLUMNS = 9;
+    static final int PATTERN_VISIBLE_ROWS = 6;
+    static final int SLOT_SIZE = 16;
+    static final int SLOT_SPACING = 18;
+    static final int PATTERN_VIEWPORT_HEIGHT = PATTERN_VISIBLE_ROWS * SLOT_SPACING - 2;
 
     private final CableTiers tier;
     private final Player player;
     private final boolean partOfChain;
     private final boolean headOfChain;
+    private int patternSlotCount;
+    private int patternScrollOffset = -1;
     private boolean locked;
     private final RateLimiter nameRateLimiter = RateLimiter.create(0.5);
 
@@ -51,7 +56,7 @@ public class TieredAutocrafterContainerMenu extends AbstractBaseContainerMenu {
 
     public TieredAutocrafterContainerMenu(final int syncId,
                                           final Inventory playerInventory,
-                                          final AutocrafterData data,
+                                          final TieredAutocrafterData data,
                                           final CableTiers tier) {
         super(Menus.INSTANCE.getTieredAutocrafters(tier), syncId);
         this.tier = tier;
@@ -61,7 +66,7 @@ public class TieredAutocrafterContainerMenu extends AbstractBaseContainerMenu {
         registerProperty(new ClientProperty<>(AutocrafterPropertyTypes.VISIBLE_TO_THE_AUTOCRAFTER_MANAGER, true));
         registerProperty(new ClientProperty<>(AutocrafterPropertyTypes.IMPORT_MODE, ImportMode.DONT_IMPORT));
         addSlots(
-            new PatternInventory(tier.getFilterSlotsCount(), playerInventory.player::level),
+            new PatternInventory(data.patternSlotCount(), playerInventory.player::level),
             new UpgradeContainer(UpgradeDestinations.AUTOCRAFTER)
         );
         this.name = Component.empty();
@@ -161,29 +166,50 @@ public class TieredAutocrafterContainerMenu extends AbstractBaseContainerMenu {
     }
 
     private void addSlots(final FilteredContainer patternContainer, final UpgradeContainer upgradeContainer) {
-        for (int i = 0; i < patternContainer.getContainerSize(); ++i) {
-            addSlot(createPatternSlot(patternContainer, i, player.level()));
+        patternSlotCount = patternContainer.getContainerSize();
+        for (int i = 0; i < patternSlotCount; ++i) {
+            final int x = PATTERN_SLOT_X + SLOT_SPACING * (i % PATTERN_COLUMNS);
+            final int y = PATTERN_SLOT_Y + SLOT_SPACING * (i / PATTERN_COLUMNS);
+            addSlot(tier == CableTiers.ELITE
+                ? new PatternSlot(patternContainer, i, x, y, player.level())
+                : new ScrollablePatternSlot(patternContainer, i, x, y, player.level()));
         }
         if (tier != CableTiers.CREATIVE) {
+            final int upgradeX = tier == CableTiers.ELITE ? 187 : 204;
             for (int i = 0; i < upgradeContainer.getContainerSize(); ++i) {
-                addSlot(new UpgradeSlot(upgradeContainer, i, 187, 6 + (i * 18)));
+                addSlot(new UpgradeSlot(upgradeContainer, i, upgradeX, 6 + i * SLOT_SPACING));
             }
         }
-        addPlayerInventory(player.getInventory(), 8, tier.getPlayerInventoryY());
+        addPlayerInventory(player.getInventory(), 8, tier == CableTiers.ELITE ? tier.getPlayerInventoryY() : 145);
         transferManager.addBiTransfer(player.getInventory(), upgradeContainer);
         transferManager.addBiTransfer(player.getInventory(), patternContainer);
     }
 
-    private Slot createPatternSlot(final FilteredContainer patternContainer,
-                                   final int i,
-                                   final Level level) {
-        final int x = PATTERN_SLOT_X + (18 * (i % 9));
-        return new PatternSlot(patternContainer, i, x, PATTERN_SLOT_Y + 18 * (i / 9), level);
+    int getPatternSlotCount() {
+        return patternSlotCount;
+    }
+
+    int getPatternRows() {
+        return (patternSlotCount + PATTERN_COLUMNS - 1) / PATTERN_COLUMNS;
+    }
+
+    void setPatternScrollOffset(final int offset) {
+        if (patternScrollOffset == offset) {
+            return;
+        }
+        patternScrollOffset = offset;
+        final int top = PATTERN_SLOT_Y;
+        final int bottom = top + PATTERN_VIEWPORT_HEIGHT;
+        for (int i = 0; i < patternSlotCount; ++i) {
+            final int y = top + SLOT_SPACING * (i / PATTERN_COLUMNS) - offset;
+            final boolean visible = y + SLOT_SIZE > top && y < bottom;
+            Platform.INSTANCE.setSlotY(getSlot(i), visible ? y : -10_000);
+        }
     }
 
     public boolean containsPattern(final ItemStack stack) {
-        for (final Slot slot : slots) {
-            if (slot instanceof PatternSlot patternSlot && patternSlot.getItem() == stack) {
+        for (int i = 0; i < patternSlotCount; ++i) {
+            if (getSlot(i).getItem() == stack) {
                 return true;
             }
         }
@@ -212,6 +238,17 @@ public class TieredAutocrafterContainerMenu extends AbstractBaseContainerMenu {
         this.locked = newLocked;
         if (listener != null) {
             listener.lockedChanged(newLocked);
+        }
+    }
+
+    private static final class ScrollablePatternSlot extends PatternSlot {
+        private ScrollablePatternSlot(final Container container, final int index, final int x, final int y, final Level level) {
+            super(container, index, x, y, level);
+        }
+
+        @Override
+        public boolean isHighlightable() {
+            return false;
         }
     }
 }

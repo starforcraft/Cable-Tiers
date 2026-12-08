@@ -93,6 +93,10 @@ public enum CableTiers {
         return filterSlotsCount;
     }
 
+    public int getAutocrafterPatternSlotCount() {
+        return this == ELITE ? getFilterSlotsCount() : Platform.getConfig().getTieredAutocrafters().getPatternSlotCount(this);
+    }
+
     public int getInterfaceSlotsCount() {
         return interfaceSlotsCount;
     }

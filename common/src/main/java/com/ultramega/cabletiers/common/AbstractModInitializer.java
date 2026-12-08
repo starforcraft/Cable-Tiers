@@ -2,6 +2,7 @@ package com.ultramega.cabletiers.common;
 
 import com.ultramega.cabletiers.common.autocrafting.autocrafter.TieredAutocrafterBlockEntity;
 import com.ultramega.cabletiers.common.autocrafting.autocrafter.TieredAutocrafterContainerMenu;
+import com.ultramega.cabletiers.common.autocrafting.autocrafter.TieredAutocrafterData;
 import com.ultramega.cabletiers.common.autocrafting.sidedinput.SidedInputPatternState;
 import com.ultramega.cabletiers.common.constructordestructor.TieredConstructorContainerMenu;
 import com.ultramega.cabletiers.common.constructordestructor.TieredDestructorContainerMenu;
@@ -21,7 +22,6 @@ import com.ultramega.cabletiers.common.utils.BlockEntityTierTypeFactory;
 import com.ultramega.cabletiers.common.utils.ContentIds;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
-import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.AutocrafterData;
 import com.refinedmods.refinedstorage.common.constructordestructor.ConstructorData;
 import com.refinedmods.refinedstorage.common.content.BlockEntityTypeFactory;
 import com.refinedmods.refinedstorage.common.content.ExtendedMenuTypeFactory;
@@ -143,7 +143,7 @@ public class AbstractModInitializer {
             Menus.INSTANCE.setTieredAutocrafters(tier, callback.register(
                 tier.getContentId(CableType.AUTOCRAFTER),
                 () -> extendedMenuTypeFactory.create((syncId, inventory, containerData) ->
-                    new TieredAutocrafterContainerMenu(syncId, inventory, containerData, tier), AutocrafterData.STREAM_CODEC)
+                    new TieredAutocrafterContainerMenu(syncId, inventory, containerData, tier), TieredAutocrafterData.STREAM_CODEC)
             ));
             Menus.INSTANCE.setTieredInterfaces(tier, callback.register(
                 tier.getContentId(CableType.INTERFACE),

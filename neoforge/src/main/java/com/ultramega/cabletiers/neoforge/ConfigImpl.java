@@ -18,7 +18,7 @@ public class ConfigImpl implements Config {
     private final SimpleTieredEntry tieredDestructors;
     private final SimpleTieredStackEntry tieredConstructors;
     private final SimpleTieredStackEntry tieredDiskInterfaces;
-    private final SimpleTieredEntry tieredAutocrafters;
+    private final SimpleTieredAutocrafterEntry tieredAutocrafters;
     private final SimpleTieredInterfaceEntry tieredInterfaces;
 
     public ConfigImpl() {
@@ -27,7 +27,7 @@ public class ConfigImpl implements Config {
         tieredDestructors = new SimpleTieredEntryImpl("tieredDestructors", CableType.DESTRUCTOR, true);
         tieredConstructors = new SimpleTieredStackEntryImpl("tieredConstructors", CableType.CONSTRUCTOR);
         tieredDiskInterfaces = new SimpleTieredStackEntryImpl("tieredDiskInterface", CableType.DISK_INTERFACE); // Removed "s" to force configs to be regenerated
-        tieredAutocrafters = new SimpleTieredEntryImpl("tieredAutocrafters", CableType.AUTOCRAFTER, true);
+        tieredAutocrafters = new SimpleTieredAutocrafterEntryImpl("tieredAutocrafters");
         tieredInterfaces = new SimpleTieredInterfaceEntryImpl("tieredInterfaces", CableType.INTERFACE);
         spec = builder.build();
     }
@@ -62,7 +62,7 @@ public class ConfigImpl implements Config {
     }
 
     @Override
-    public SimpleTieredEntry getTieredAutocrafters() {
+    public SimpleTieredAutocrafterEntry getTieredAutocrafters() {
         return tieredAutocrafters;
     }
 
@@ -139,6 +139,36 @@ public class ConfigImpl implements Config {
                 case ULTRA -> ultraTransferQuotaMultiplier.get();
                 case MEGA -> megaTransferQuotaMultiplier.get();
                 case CREATIVE -> creativeTransferQuotaMultiplier.get();
+            };
+        }
+    }
+
+    private final class SimpleTieredAutocrafterEntryImpl extends SimpleTieredEntryImpl implements SimpleTieredAutocrafterEntry {
+        private final ModConfigSpec.IntValue ultraPatternSlotCount;
+        private final ModConfigSpec.IntValue megaPatternSlotCount;
+        private final ModConfigSpec.IntValue creativePatternSlotCount;
+
+        SimpleTieredAutocrafterEntryImpl(final String name) {
+            super(name, CableType.AUTOCRAFTER, false);
+            ultraPatternSlotCount = definePatternSlotCount(name, "ultraPatternSlotCount", CableTiers.ULTRA);
+            megaPatternSlotCount = definePatternSlotCount(name, "megaPatternSlotCount", CableTiers.MEGA);
+            creativePatternSlotCount = definePatternSlotCount(name, "creativePatternSlotCount", CableTiers.CREATIVE);
+            builder.pop();
+        }
+
+        private ModConfigSpec.IntValue definePatternSlotCount(final String name, final String key, final CableTiers tier) {
+            return builder.gameRestart().translation(translationKey(name + "." + key))
+                .defineInRange(key, DefaultConfig.getAutocrafterPatternSlotCount(tier),
+                    DefaultConfig.MIN_AUTOCRAFTER_PATTERN_SLOTS, DefaultConfig.MAX_AUTOCRAFTER_PATTERN_SLOTS);
+        }
+
+        @Override
+        public int getPatternSlotCount(final CableTiers tier) {
+            return switch (tier) {
+                case ELITE -> tier.getFilterSlotsCount();
+                case ULTRA -> ultraPatternSlotCount.get();
+                case MEGA -> megaPatternSlotCount.get();
+                case CREATIVE -> creativePatternSlotCount.get();
             };
         }
     }

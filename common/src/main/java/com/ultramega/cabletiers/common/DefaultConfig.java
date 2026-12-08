@@ -4,6 +4,10 @@ import java.util.EnumMap;
 import java.util.Map;
 
 public final class DefaultConfig {
+    public static final int MIN_AUTOCRAFTER_PATTERN_SLOTS = 54;
+    // Container slot IDs are signed shorts. Leaves room for the player inventory and four upgrades
+    public static final int MAX_AUTOCRAFTER_PATTERN_SLOTS = Short.MAX_VALUE + 1 - 36 - 4;
+
     private static final Map<CableTiers, Map<CableType, Long>> USAGE_MAP = new EnumMap<>(CableTiers.class);
     private static final Map<CableTiers, Map<CableType, Integer>> SPEED_MAP = new EnumMap<>(CableTiers.class);
     private static final Map<CableTiers, Map<CableType, Boolean>> STACK_UPGRADE_MAP = new EnumMap<>(CableTiers.class);
@@ -94,6 +98,15 @@ public final class DefaultConfig {
     }
 
     private DefaultConfig() {
+    }
+
+    public static int getAutocrafterPatternSlotCount(final CableTiers tier) {
+        return switch (tier) {
+            case ELITE -> tier.getFilterSlotsCount();
+            case ULTRA -> 54;
+            case MEGA -> 108;
+            case CREATIVE -> 216;
+        };
     }
 
     public static long getUsageFor(final CableTiers tier, final CableType type) {

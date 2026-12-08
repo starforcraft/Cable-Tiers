@@ -29,7 +29,7 @@ public class ConfigImpl implements ConfigData, com.ultramega.cabletiers.common.C
     private SimpleTieredStackEntryImpl tieredDiskInterface = new SimpleTieredStackEntryImpl(CableType.DISK_INTERFACE); // Removed "s" to force configs to be regenerated
 
     @ConfigEntry.Gui.CollapsibleObject
-    private SimpleTieredEntryImpl tieredAutocrafters = new SimpleTieredEntryImpl(CableType.AUTOCRAFTER);
+    private SimpleTieredAutocrafterEntryImpl tieredAutocrafters = new SimpleTieredAutocrafterEntryImpl();
 
     @ConfigEntry.Gui.CollapsibleObject
     private SimpleTieredInterfaceEntryImpl tieredInterfaces = new SimpleTieredInterfaceEntryImpl(CableType.INTERFACE);
@@ -64,7 +64,7 @@ public class ConfigImpl implements ConfigData, com.ultramega.cabletiers.common.C
     }
 
     @Override
-    public SimpleTieredEntry getTieredAutocrafters() {
+    public SimpleTieredAutocrafterEntry getTieredAutocrafters() {
         return tieredAutocrafters;
     }
 
@@ -172,6 +172,77 @@ public class ConfigImpl implements ConfigData, com.ultramega.cabletiers.common.C
                 case MEGA -> megaTransferQuotaMultiplier;
                 case CREATIVE -> creativeTransferQuotaMultiplier;
             };
+        }
+    }
+
+    private static class SimpleTieredAutocrafterEntryImpl implements SimpleTieredAutocrafterEntry {
+        private long eliteEnergyUsage;
+        private long ultraEnergyUsage;
+        private long megaEnergyUsage;
+
+        private int eliteSpeed;
+        private int ultraSpeed;
+        private int megaSpeed;
+        private int creativeSpeed;
+
+        @ConfigEntry.Gui.RequiresRestart
+        @ConfigEntry.BoundedDiscrete(
+            min = DefaultConfig.MIN_AUTOCRAFTER_PATTERN_SLOTS, max = DefaultConfig.MAX_AUTOCRAFTER_PATTERN_SLOTS
+        )
+        private int ultraPatternSlotCount = DefaultConfig.getAutocrafterPatternSlotCount(CableTiers.ULTRA);
+        @ConfigEntry.Gui.RequiresRestart
+        @ConfigEntry.BoundedDiscrete(
+            min = DefaultConfig.MIN_AUTOCRAFTER_PATTERN_SLOTS, max = DefaultConfig.MAX_AUTOCRAFTER_PATTERN_SLOTS
+        )
+        private int megaPatternSlotCount = DefaultConfig.getAutocrafterPatternSlotCount(CableTiers.MEGA);
+        @ConfigEntry.Gui.RequiresRestart
+        @ConfigEntry.BoundedDiscrete(
+            min = DefaultConfig.MIN_AUTOCRAFTER_PATTERN_SLOTS, max = DefaultConfig.MAX_AUTOCRAFTER_PATTERN_SLOTS
+        )
+        private int creativePatternSlotCount = DefaultConfig.getAutocrafterPatternSlotCount(CableTiers.CREATIVE);
+
+        SimpleTieredAutocrafterEntryImpl() {
+            final CableType type = CableType.AUTOCRAFTER;
+            this.eliteEnergyUsage = DefaultConfig.getUsageFor(CableTiers.ELITE, type);
+            this.ultraEnergyUsage = DefaultConfig.getUsageFor(CableTiers.ULTRA, type);
+            this.megaEnergyUsage = DefaultConfig.getUsageFor(CableTiers.MEGA, type);
+
+            this.eliteSpeed = DefaultConfig.getSpeedFor(CableTiers.ELITE, type);
+            this.ultraSpeed = DefaultConfig.getSpeedFor(CableTiers.ULTRA, type);
+            this.megaSpeed = DefaultConfig.getSpeedFor(CableTiers.MEGA, type);
+            this.creativeSpeed = DefaultConfig.getSpeedFor(CableTiers.MEGA, type);
+        }
+
+        @Override
+        public long getEnergyUsage(final CableTiers tier) {
+            return switch (tier) {
+                case ELITE -> eliteEnergyUsage;
+                case ULTRA -> ultraEnergyUsage;
+                case MEGA -> megaEnergyUsage;
+                case CREATIVE -> 0;
+            };
+        }
+
+        @Override
+        public int getSpeed(final CableTiers tier) {
+            return switch (tier) {
+                case ELITE -> eliteSpeed;
+                case ULTRA -> ultraSpeed;
+                case MEGA -> megaSpeed;
+                case CREATIVE -> creativeSpeed;
+            };
+        }
+
+        @Override
+        public int getPatternSlotCount(final CableTiers tier) {
+            final int count = switch (tier) {
+                case ELITE -> tier.getFilterSlotsCount();
+                case ULTRA -> ultraPatternSlotCount;
+                case MEGA -> megaPatternSlotCount;
+                case CREATIVE -> creativePatternSlotCount;
+            };
+            return tier == CableTiers.ELITE ? count : Math.clamp(count,
+                DefaultConfig.MIN_AUTOCRAFTER_PATTERN_SLOTS, DefaultConfig.MAX_AUTOCRAFTER_PATTERN_SLOTS);
         }
     }
 

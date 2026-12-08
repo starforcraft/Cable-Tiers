@@ -188,5 +188,11 @@
   "text.autoconfig.cabletiers.option.tieredInterfaces.megaTransferQuotaMultiplier": "Mega Transfer Quota Multiplier",
   "text.autoconfig.cabletiers.option.tieredInterfaces.megaTransferQuotaMultiplier.tooltip": "The transfer quota multiplier by the Mega Interface.",
   "text.autoconfig.cabletiers.option.tieredInterfaces.creativeTransferQuotaMultiplier": "Creative Transfer Quota Multiplier",
-  "text.autoconfig.cabletiers.option.tieredInterfaces.creativeTransferQuotaMultiplier.tooltip": "The transfer quota multiplier by the Creative Interface."
+  "text.autoconfig.cabletiers.option.tieredInterfaces.creativeTransferQuotaMultiplier.tooltip": "The transfer quota multiplier by the Creative Interface.",
+  "text.autoconfig.cabletiers.option.tieredAutocrafters.ultraPatternSlotCount": "Ultra Pattern Slot Count",
+  "text.autoconfig.cabletiers.option.tieredAutocrafters.ultraPatternSlotCount.tooltip": "The pattern slot count by the Ultra Autocrafter.",
+  "text.autoconfig.cabletiers.option.tieredAutocrafters.megaPatternSlotCount": "Mega Pattern Slot Count",
+  "text.autoconfig.cabletiers.option.tieredAutocrafters.megaPatternSlotCount.tooltip": "The pattern slot count by the Mega Autocrafter.",
+  "text.autoconfig.cabletiers.option.tieredAutocrafters.creativePatternSlotCount": "Creative Pattern Slot Count",
+  "text.autoconfig.cabletiers.option.tieredAutocrafters.creativePatternSlotCount.tooltip": "The pattern slot count by the Creative Autocrafter."
 }

@@ -31,7 +31,6 @@ import com.refinedmods.refinedstorage.common.api.autocrafting.PlatformPatternPro
 import com.refinedmods.refinedstorage.common.api.support.network.InWorldNetworkNodeContainer;
 import com.refinedmods.refinedstorage.common.autocrafting.PatternInventory;
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.AutocrafterBlockEntity;
-import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.AutocrafterData;
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.InWorldExternalPatternSinkKey;
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.LockMode;
 import com.refinedmods.refinedstorage.common.content.Items;
@@ -85,7 +84,7 @@ import static com.ultramega.cabletiers.common.autocrafting.autocrafter.TaskSnaps
 import static com.ultramega.cabletiers.common.importer.AbstractTieredImporterBlockEntity.createStrategy;
 
 public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBlockEntity<ExtendedPatternProviderNetworkNode>
-    implements ExtendedMenuProvider<AutocrafterData>, BlockEntityWithDrops, PatternInventory.Listener, StepBehavior,
+    implements ExtendedMenuProvider<TieredAutocrafterData>, BlockEntityWithDrops, PatternInventory.Listener, StepBehavior,
     ExternalPatternSinkKeyProvider, PatternProviderExternalPatternSink, PatternProviderListener {
     private static final Logger LOGGER = LoggerFactory.getLogger(TieredAutocrafterBlockEntity.class);
 
@@ -117,17 +116,24 @@ public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContain
     private final CableTiers tier;
 
     public TieredAutocrafterBlockEntity(final CableTiers tier, final BlockPos pos, final BlockState state) {
+        this(tier, pos, state, tier.getAutocrafterPatternSlotCount());
+    }
+
+    private TieredAutocrafterBlockEntity(final CableTiers tier,
+                                        final BlockPos pos,
+                                        final BlockState state,
+                                        final int patternSlotCount) {
         super(
             BlockEntities.INSTANCE.getTieredAutocrafters(tier),
             pos,
             state,
             new ExtendedPatternProviderNetworkNode(com.refinedmods.refinedstorage.common.Platform.INSTANCE.getConfig().getAutocrafter().getEnergyUsage(),
-                tier.getFilterSlotsCount())
+                patternSlotCount)
         );
         this.tier = tier;
         this.steps = getSteps(0, tier);
         this.tickRate = getTickRate(0, tier);
-        this.patternContainer = new PatternInventory(tier.getFilterSlotsCount(), this::getLevel);
+        this.patternContainer = new PatternInventory(patternSlotCount, this::getLevel);
         this.upgradeContainer = new UpgradeContainer(UpgradeDestinations.AUTOCRAFTER, (c, upgradeEnergyUsage) -> {
             final long baseEnergyUsage = Platform.getConfig().getTieredAutocrafters().getEnergyUsage(tier);
             final long patternEnergyUsage = patternContainer.getEnergyUsage();
@@ -258,13 +264,13 @@ public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContain
     }
 
     @Override
-    public AutocrafterData getMenuData() {
-        return new AutocrafterData(isPartOfChain(), isHeadOfChain(), locked);
+    public TieredAutocrafterData getMenuData() {
+        return new TieredAutocrafterData(isPartOfChain(), isHeadOfChain(), locked, patternContainer.getContainerSize());
     }
 
     @Override
-    public StreamEncoder<RegistryFriendlyByteBuf, AutocrafterData> getMenuCodec() {
-        return AutocrafterData.STREAM_CODEC;
+    public StreamEncoder<RegistryFriendlyByteBuf, TieredAutocrafterData> getMenuCodec() {
+        return TieredAutocrafterData.STREAM_CODEC;
     }
 
     @Override
