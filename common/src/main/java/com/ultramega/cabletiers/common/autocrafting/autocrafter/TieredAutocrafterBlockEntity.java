@@ -30,7 +30,6 @@ import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.autocrafting.PlatformPatternProviderExternalPatternSink;
 import com.refinedmods.refinedstorage.common.api.support.network.InWorldNetworkNodeContainer;
 import com.refinedmods.refinedstorage.common.autocrafting.PatternInventory;
-import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.AutocrafterBlockEntity;
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.InWorldExternalPatternSinkKey;
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.LockMode;
 import com.refinedmods.refinedstorage.common.content.Items;
@@ -246,10 +245,8 @@ public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContain
             return customName;
         }
         final BlockEntity connectedMachine = getConnectedMachine();
-        // We don't handle autocrafters here, as autocrafters are also nameable, and we could have infinite recursion.
-        if (connectedMachine instanceof Nameable nameable
-            && !(connectedMachine instanceof AutocrafterBlockEntity)
-            && !(connectedMachine instanceof TieredAutocrafterBlockEntity)) {
+        // Other Refined Storage autocrafters can ask us for our name in return
+        if (connectedMachine instanceof Nameable nameable && !(connectedMachine instanceof StepBehavior)) {
             return nameable.getName();
         } else if (connectedMachine != null) {
             return connectedMachine.getBlockState().getBlock().getName();
