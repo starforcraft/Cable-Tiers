@@ -63,6 +63,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamEncoder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.player.Inventory;
@@ -83,7 +84,7 @@ import static com.refinedmods.refinedstorage.common.support.AbstractDirectionalB
 import static com.ultramega.cabletiers.common.importer.AbstractTieredImporterBlockEntity.createStrategy;
 
 public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBlockEntity<ExtendedPatternProviderNetworkNode>
-    implements ExtendedMenuProvider<AutocrafterData>, StepBehavior, PatternProviderExternalPatternSink, PatternProviderListener {
+    implements Clearable, ExtendedMenuProvider<AutocrafterData>, StepBehavior, PatternProviderExternalPatternSink, PatternProviderListener {
     private static final Logger LOGGER = LoggerFactory.getLogger(TieredAutocrafterBlockEntity.class);
 
     private static final int MAX_CHAINED_AUTOCRAFTERS = 8;
@@ -366,6 +367,12 @@ public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContain
             }
             Containers.dropContents(this.level, pos, drops);
         }
+    }
+
+    @Override
+    public final void clearContent() {
+        this.upgradeContainer.clearContent();
+        this.patternContainer.clearContent();
     }
 
     void setCustomName(final String name) {

@@ -164,6 +164,12 @@ public abstract class AbstractTieredDiskInterfaceBlockEntity extends AbstractTie
         }
     }
 
+    @Override
+    public final void clearContent() {
+        super.clearContent();
+        this.upgradeContainer.clearContent();
+    }
+
     boolean isFuzzyMode() {
         return this.filter.isFuzzyMode();
     }

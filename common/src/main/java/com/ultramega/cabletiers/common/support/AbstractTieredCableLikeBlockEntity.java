@@ -16,6 +16,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -25,7 +26,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-public abstract class AbstractTieredCableLikeBlockEntity<T extends TieredSimpleNetworkNode> extends AbstractCableLikeBlockEntity<T> implements TagFiltering {
+public abstract class AbstractTieredCableLikeBlockEntity<T extends TieredSimpleNetworkNode> extends AbstractCableLikeBlockEntity<T> implements Clearable, TagFiltering {
     protected static final String TAG_FILTER_MODE = "fim";
     protected static final String TAG_UPGRADES = "upgr";
 
@@ -101,6 +102,11 @@ public abstract class AbstractTieredCableLikeBlockEntity<T extends TieredSimpleN
         if (this.level != null) {
             Containers.dropContents(this.level, pos, this.upgradeContainer.getDrops());
         }
+    }
+
+    @Override
+    public final void clearContent() {
+        this.upgradeContainer.clearContent();
     }
 
     @Override
