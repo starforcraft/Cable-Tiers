@@ -17,7 +17,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Optional;
 
-
 import net.minecraft.core.Direction;
 import org.junit.jupiter.api.Test;
 
@@ -38,7 +37,7 @@ class TieredAutocrafterBlockEntityTest {
             Direction.WEST,
             List.of(amount(TestResource.A, 2)),
             Action.EXECUTE,
-            (action, insertionResult) -> { },
+            (_, _) -> { },
             sidedInputState
         );
 
@@ -66,7 +65,7 @@ class TieredAutocrafterBlockEntityTest {
             Direction.WEST,
             List.of(amount(TestResource.A, 2)),
             Action.EXECUTE,
-            (action, insertionResult) -> { },
+            (_, _) -> { },
             sidedInputState
         );
 
@@ -93,7 +92,7 @@ class TieredAutocrafterBlockEntityTest {
             Direction.WEST,
             List.of(amount(TestResource.A, 2)),
             Action.EXECUTE,
-            (action, insertionResult) -> { },
+            (_, _) -> { },
             sidedInputState
         );
 

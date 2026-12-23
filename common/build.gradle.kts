@@ -18,7 +18,7 @@ repositories {
     }
 }
 
-val modVersion: String by project
+val modVersion = providers.gradleProperty("modVersion").get()
 
 refinedarchitect {
     version = modVersion
@@ -33,9 +33,8 @@ base {
     archivesName.set("cabletiers-common")
 }
 
-val minecraftVersion: String by project
-val refinedstorageVersion: String by project
-val jadeVersion: String by project
+val minecraftVersion = providers.gradleProperty("minecraftVersion").get()
+val refinedstorageVersion = providers.gradleProperty("refinedstorageVersion").get()
 
 dependencies {
     api("com.refinedmods.refinedstorage:refinedstorage-common:${refinedstorageVersion}")

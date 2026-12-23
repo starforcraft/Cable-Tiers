@@ -28,22 +28,22 @@ public class RecoloringRecipeProvider extends RecipeProvider {
     @Override
     protected void buildRecipes() {
         for (final CableTiers tier : CableTiers.values()) {
-            Blocks.INSTANCE.getTieredImporters(tier).forEach((color, id, block) ->
+            Blocks.INSTANCE.getTieredImporters(tier).forEach((color, _, block) ->
                 this.output.accept(this.recipeId(color, tier.getLowercaseName() + "_importer"),
                     RecoloringRecipe.create(tier.getItemTag(CableType.IMPORTER), color, block.get(), this.registries), null));
-            Blocks.INSTANCE.getTieredExporters(tier).forEach((color, id, block) ->
+            Blocks.INSTANCE.getTieredExporters(tier).forEach((color, _, block) ->
                 this.output.accept(this.recipeId(color, tier.getLowercaseName() + "_exporter"),
                     RecoloringRecipe.create(tier.getItemTag(CableType.EXPORTER), color, block.get(), this.registries), null));
-            Blocks.INSTANCE.getTieredDestructors(tier).forEach((color, id, block) ->
+            Blocks.INSTANCE.getTieredDestructors(tier).forEach((color, _, block) ->
                 this.output.accept(this.recipeId(color, tier.getLowercaseName() + "_destructor"),
                     RecoloringRecipe.create(tier.getItemTag(CableType.DESTRUCTOR), color, block.get(), this.registries), null));
-            Blocks.INSTANCE.getTieredConstructors(tier).forEach((color, id, block) ->
+            Blocks.INSTANCE.getTieredConstructors(tier).forEach((color, _, block) ->
                 this.output.accept(this.recipeId(color, tier.getLowercaseName() + "_constructor"),
                     RecoloringRecipe.create(tier.getItemTag(CableType.CONSTRUCTOR), color, block.get(), this.registries), null));
-            Blocks.INSTANCE.getTieredDiskInterfaces(tier).forEach((color, id, block) ->
+            Blocks.INSTANCE.getTieredDiskInterfaces(tier).forEach((color, _, block) ->
                 this.output.accept(this.recipeId(color, tier.getLowercaseName() + "_disk_interface"),
                     RecoloringRecipe.create(tier.getItemTag(CableType.DISK_INTERFACE), color, block.get(), this.registries), null));
-            Blocks.INSTANCE.getTieredAutocrafters(tier).forEach((color, id, block) ->
+            Blocks.INSTANCE.getTieredAutocrafters(tier).forEach((color, _, block) ->
                 this.output.accept(this.recipeId(color, tier.getLowercaseName() + "_autocrafter"),
                     RecoloringRecipe.create(tier.getItemTag(CableType.AUTOCRAFTER), color, block.get(), this.registries), null));
         }

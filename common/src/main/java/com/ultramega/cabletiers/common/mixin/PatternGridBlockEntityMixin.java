@@ -6,6 +6,7 @@ import com.ultramega.cabletiers.common.autocrafting.sidedinput.SidedInputPattern
 import com.ultramega.cabletiers.common.autocrafting.sidedinput.SidedResourceAmount;
 import com.ultramega.cabletiers.common.registry.DataComponents;
 
+import com.refinedmods.refinedstorage.api.network.node.NetworkNodeType;
 import com.refinedmods.refinedstorage.common.autocrafting.PatternState;
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridBlockEntity;
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternType;
@@ -40,8 +41,9 @@ public abstract class PatternGridBlockEntityMixin extends AbstractGridBlockEntit
     protected PatternGridBlockEntityMixin(final BlockEntityType<? extends AbstractGridBlockEntity> type,
                                           final BlockPos pos,
                                           final BlockState state,
+                                          final NetworkNodeType nodeType,
                                           final long energyUsage) {
-        super(type, pos, state, energyUsage);
+        super(type, pos, state, nodeType, energyUsage);
     }
 
     @Inject(method = "createProcessingPattern", at = @At("RETURN"), cancellable = true)

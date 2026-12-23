@@ -71,7 +71,7 @@ public abstract class PatternGridContainerMenuMixin extends AbstractGridContaine
     @Unique
     @Override
     public void cabletiers$clearSidedResources() {
-        this.cabletiers$sidedResources.replaceAll(ignored -> Optional.empty());
+        this.cabletiers$sidedResources.replaceAll(_ -> Optional.empty());
         Platform.INSTANCE.sendPacketToServer(new SetSidedResourcesOnPatternGridBlockPacket(this.cabletiers$sidedResources));
     }
 
@@ -86,7 +86,7 @@ public abstract class PatternGridContainerMenuMixin extends AbstractGridContaine
     public void cabletiers$replaceSidedResource(@Nullable final ResourceAmount resource, final int index) {
         if (this.cabletiers$sidedResources.size() > index) {
             final Optional<SidedResourceAmount> resourceAmount = this.cabletiers$sidedResources.get(index);
-            resourceAmount.ifPresent(ignored -> this.cabletiers$sidedResources.set(index,
+            resourceAmount.ifPresent(_ -> this.cabletiers$sidedResources.set(index,
                 resource == null
                     ? Optional.empty()
                     : Optional.of(new SidedResourceAmount(resource, resourceAmount.get().resource().resource().equals(resource.resource())

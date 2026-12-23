@@ -46,7 +46,7 @@ public class TieredConstructorContainerMenu extends AbstractTieredFilterContaine
             FILTER_HELP,
             tier);
         this.indicators = new TieredExportingIndicators(data.exportingIndicators());
-        this.stillValid = p -> true;
+        this.stillValid = _ -> true;
     }
 
     TieredConstructorContainerMenu(final int syncId,

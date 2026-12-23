@@ -55,7 +55,7 @@ public class AbstractTieredConstructorBlockEntity extends AbstractTieredCableLik
         super(BlockEntities.INSTANCE.getTieredConstructors(tier),
             pos,
             state,
-            new TieredConstructorNetworkNode(tier.getEnergyUsage(CableType.CONSTRUCTOR)),
+            new TieredConstructorNetworkNode(tier),
             tier,
             CableType.CONSTRUCTOR);
         this.filter = TagFilterWithFuzzyMode.createAndListenForFilters(
@@ -63,7 +63,7 @@ public class AbstractTieredConstructorBlockEntity extends AbstractTieredCableLik
             this::setChanged,
             this::setFilters
         );
-        this.upgradeContainer = new UpgradeContainer(getUpgradeDestination(tier), (c, upgradeEnergyUsage) -> {
+        this.upgradeContainer = new UpgradeContainer(getUpgradeDestination(tier), (_, upgradeEnergyUsage) -> {
             this.mainNetworkNode.setEnergyUsage(tier.getEnergyUsage(CableType.CONSTRUCTOR) + upgradeEnergyUsage);
             if (this.level instanceof ServerLevel serverLevel) {
                 this.initialize(serverLevel);

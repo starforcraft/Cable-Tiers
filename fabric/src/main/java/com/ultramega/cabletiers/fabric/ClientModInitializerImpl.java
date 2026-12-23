@@ -63,7 +63,7 @@ public class ClientModInitializerImpl extends AbstractClientModInitializer imple
         for (final CableTiers tier : CableTiers.values()) {
             BlockEntityRenderers.register(
                 BlockEntities.INSTANCE.getTieredDiskInterfaces(tier),
-                ctx -> new FabricTieredDiskInterfaceBlockEntityRenderer<>()
+                _ -> new FabricTieredDiskInterfaceBlockEntityRenderer<>()
             );
         }
     }

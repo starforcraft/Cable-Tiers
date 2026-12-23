@@ -23,12 +23,12 @@ public class BlockDropProvider extends BlockLootSubProvider {
     @Override
     protected void generate() {
         for (final CableTiers tier : CableTiers.values()) {
-            Blocks.INSTANCE.getTieredImporters(tier).forEach((color, id, block) -> this.drop(block.get()));
-            Blocks.INSTANCE.getTieredExporters(tier).forEach((color, id, block) -> this.drop(block.get()));
-            Blocks.INSTANCE.getTieredDestructors(tier).forEach((color, id, block) -> this.drop(block.get()));
-            Blocks.INSTANCE.getTieredConstructors(tier).forEach((color, id, block) -> this.drop(block.get()));
-            Blocks.INSTANCE.getTieredDiskInterfaces(tier).forEach((color, id, block) -> this.drop(block.get()));
-            Blocks.INSTANCE.getTieredAutocrafters(tier).forEach((color, id, block) -> this.drop(block.get()));
+            Blocks.INSTANCE.getTieredImporters(tier).forEach((_, _, block) -> this.drop(block.get()));
+            Blocks.INSTANCE.getTieredExporters(tier).forEach((_, _, block) -> this.drop(block.get()));
+            Blocks.INSTANCE.getTieredDestructors(tier).forEach((_, _, block) -> this.drop(block.get()));
+            Blocks.INSTANCE.getTieredConstructors(tier).forEach((_, _, block) -> this.drop(block.get()));
+            Blocks.INSTANCE.getTieredDiskInterfaces(tier).forEach((_, _, block) -> this.drop(block.get()));
+            Blocks.INSTANCE.getTieredAutocrafters(tier).forEach((_, _, block) -> this.drop(block.get()));
             this.drop(Blocks.INSTANCE.getTieredInterfaces(tier).get());
         }
     }

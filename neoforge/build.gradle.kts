@@ -51,7 +51,7 @@ repositories {
     }
 }
 
-val modVersion: String by project
+val modVersion = providers.gradleProperty("modVersion").get()
 
 refinedarchitect {
     modId = "cabletiers"
@@ -64,19 +64,19 @@ base {
     archivesName.set("cabletiers-neoforge")
 }
 
-val minecraftVersion: String by project
-val refinedstorageVersion: String by project
-val refinedstorageMekanismIntegrationVersion: String by project
-val mekanismVersion: String by project
-val refinedTypesVersion: String by project
-val grandPowerVersion: String by project
-val arsNouveauVersion: String by project
-val industrialForegoingVersion: String by project
-val industrialForegoingSoulsVersion: String by project
-val jadeVersionNeoForge: String by project
+val minecraftVersion = providers.gradleProperty("minecraftVersion").get()
+val refinedstorageVersion = providers.gradleProperty("refinedstorageVersion").get()
+//val refinedstorageMekanismIntegrationVersion = providers.gradleProperty("refinedstorageMekanismIntegrationVersion").get()
+//val mekanismVersion = providers.gradleProperty("mekanismVersion").get()
+val refinedTypesVersion = providers.gradleProperty("refinedTypesVersion").get()
+//val grandPowerVersion = providers.gradleProperty("grandPowerVersion").get()
+//val arsNouveauVersion = providers.gradleProperty("arsNouveauVersion").get()
+//val industrialForegoingVersion = providers.gradleProperty("industrialForegoingVersion").get()
+//val industrialForegoingSoulsVersion = providers.gradleProperty("industrialForegoingSoulsVersion").get()
+val jadeVersionNeoForge = providers.gradleProperty("jadeVersionNeoForge").get()
 
-val commonJava by configurations.existing
-val commonResources by configurations.existing
+val commonJava = configurations.named("commonJava")
+val commonResources = configurations.named("commonResources")
 
 dependencies {
     compileOnly(project(":common"))

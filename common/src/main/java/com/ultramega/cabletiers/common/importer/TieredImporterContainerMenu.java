@@ -39,7 +39,7 @@ public class TieredImporterContainerMenu extends AbstractTieredFilterContainerMe
             tier.getPlayerInventoryY(),
             FILTER_HELP,
             tier);
-        this.stillValid = p -> true;
+        this.stillValid = _ -> true;
     }
 
     TieredImporterContainerMenu(final int syncId,

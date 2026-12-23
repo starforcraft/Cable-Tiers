@@ -8,6 +8,7 @@ import com.refinedmods.refinedstorage.api.autocrafting.task.Task;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
 import com.refinedmods.refinedstorage.api.network.impl.node.patternprovider.PatternProviderNetworkNode;
 import com.refinedmods.refinedstorage.api.network.node.NetworkNodeActor;
+import com.refinedmods.refinedstorage.api.network.node.NetworkNodeType;
 import com.refinedmods.refinedstorage.api.network.node.importer.ImporterTransferStrategy;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -45,8 +46,8 @@ public class ExtendedPatternProviderNetworkNode extends PatternProviderNetworkNo
     @Nullable
     private ImporterTransferStrategy transferStrategy;
 
-    public ExtendedPatternProviderNetworkNode(final long energyUsage, final int patterns) {
-        super(energyUsage, patterns);
+    public ExtendedPatternProviderNetworkNode(final NetworkNodeType type, final long energyUsage, final int patterns) {
+        super(type, energyUsage, patterns);
 
         this.patternOutputFilter.setMode(FilterMode.ALLOW);
         this.requestedResourceFilter.setMode(FilterMode.ALLOW);

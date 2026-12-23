@@ -189,7 +189,7 @@ public class ModelProviders extends ModelProvider {
             new TextureMapping().put(BORDER, texture(partBorder)),
             blockModels.modelOutput
         );
-        Blocks.INSTANCE.getTieredImporters(tier).forEach((color, id, importer) -> {
+        Blocks.INSTANCE.getTieredImporters(tier).forEach((color, _, importer) -> {
             final Identifier itemModel = getItemModel(CableType.IMPORTER).create(
                 createCableTiersIdentifier("item/" + tier.getLowercaseName() + "_importer/" + color.getName()),
                 new TextureMapping()
@@ -213,7 +213,7 @@ public class ModelProviders extends ModelProvider {
             new TextureMapping().put(BORDER, texture(partBorder)),
             blockModels.modelOutput
         );
-        Blocks.INSTANCE.getTieredExporters(tier).forEach((color, id, exporter) -> {
+        Blocks.INSTANCE.getTieredExporters(tier).forEach((color, _, exporter) -> {
             final Identifier itemModel = getItemModel(CableType.EXPORTER).create(
                 createCableTiersIdentifier("item/" + tier.getLowercaseName() + "_exporter/" + color.getName()),
                 new TextureMapping()
@@ -250,7 +250,7 @@ public class ModelProviders extends ModelProvider {
             blockModels.modelOutput
         );
 
-        Blocks.INSTANCE.getTieredConstructors(tier).forEach((color, id, constructor) -> {
+        Blocks.INSTANCE.getTieredConstructors(tier).forEach((color, _, constructor) -> {
             final Identifier itemModel = getItemModel(CableType.CONSTRUCTOR).create(
                 createCableTiersIdentifier("item/" + tier.getLowercaseName() + "_constructor/" + color.getName()),
                 new TextureMapping()
@@ -291,7 +291,7 @@ public class ModelProviders extends ModelProvider {
             blockModels.modelOutput
         );
 
-        Blocks.INSTANCE.getTieredDestructors(tier).forEach((color, id, destructor) -> {
+        Blocks.INSTANCE.getTieredDestructors(tier).forEach((color, _, destructor) -> {
             final Identifier itemModel = getItemModel(CableType.DESTRUCTOR).create(
                 createCableTiersIdentifier("item/" + tier.getLowercaseName() + "_destructor/" + color.getName()),
                 new TextureMapping()
@@ -333,7 +333,7 @@ public class ModelProviders extends ModelProvider {
             blockModels.modelOutput
         );
 
-        Blocks.INSTANCE.getTieredDiskInterfaces(tier).forEach((color, id, diskInterface) -> {
+        Blocks.INSTANCE.getTieredDiskInterfaces(tier).forEach((color, _, diskInterface) -> {
             final Identifier activeModel = EMISSIVE_NORTH_CUTOUT_MODEL.create(
                 createCableTiersIdentifier("block/" + tier.getLowercaseName() + "_disk_interface/" + color.getName()),
                 new TextureMapping()
@@ -388,7 +388,7 @@ public class ModelProviders extends ModelProvider {
             blockModels.modelOutput
         );
 
-        Blocks.INSTANCE.getTieredAutocrafters(tier).forEach((color, id, autocrafter) -> {
+        Blocks.INSTANCE.getTieredAutocrafters(tier).forEach((color, _, autocrafter) -> {
             final Identifier cutoutSideColorActive = createCableTiersIdentifier("block/autocrafter/cutouts/side_color/" + color.getName());
             final Identifier cutoutSideTierActive = createCableTiersIdentifier("block/autocrafter/cutouts/side_tier/" + tier.getLowercaseName());
             final Identifier cutoutTopColorActive = createCableTiersIdentifier("block/autocrafter/cutouts/top_color/" + color.getName());

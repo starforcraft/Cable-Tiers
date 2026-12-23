@@ -1,9 +1,12 @@
 package com.ultramega.cabletiers.common.iface;
 
+import com.ultramega.cabletiers.common.CableTiers;
+import com.ultramega.cabletiers.common.CableType;
 import com.ultramega.cabletiers.common.iface.externalstorage.TieredInterfaceExternalStorageProvider;
+import com.ultramega.cabletiers.common.support.TieredNetworkNodeType;
 
 import com.refinedmods.refinedstorage.api.core.Action;
-import com.refinedmods.refinedstorage.api.network.impl.node.AbstractNetworkNode;
+import com.refinedmods.refinedstorage.api.network.impl.node.ConfigurableEnergyNetworkNode;
 import com.refinedmods.refinedstorage.api.network.impl.node.externalstorage.ExposedExternalStorage;
 import com.refinedmods.refinedstorage.api.network.impl.node.iface.InterfaceExportState;
 import com.refinedmods.refinedstorage.api.network.impl.node.iface.InterfaceNetworkNode.OnMissingResources;
@@ -20,18 +23,17 @@ import java.util.function.ToLongFunction;
 
 import org.jspecify.annotations.Nullable;
 
-public class TieredInterfaceNetworkNode extends AbstractNetworkNode {
-    private long energyUsage;
+public class TieredInterfaceNetworkNode extends ConfigurableEnergyNetworkNode {
     private final Actor actor = new NetworkNodeActor(this);
     @Nullable
     private InterfaceExportState exportState;
     @Nullable
     private InterfaceTransferResult @Nullable[] lastResults;
-    private ToLongFunction<ResourceKey> transferQuotaProvider = resource -> Long.MAX_VALUE;
+    private ToLongFunction<ResourceKey> transferQuotaProvider = _ -> Long.MAX_VALUE;
     private OnMissingResources onMissingResources = OnMissingResources.EMPTY;
 
-    public TieredInterfaceNetworkNode(final long energyUsage) {
-        this.energyUsage = energyUsage;
+    public TieredInterfaceNetworkNode(final CableTiers tier) {
+        super(new TieredNetworkNodeType(tier, CableType.INTERFACE), tier.getEnergyUsage(CableType.INTERFACE));
     }
 
     public void setTransferQuotaProvider(final ToLongFunction<ResourceKey> transferQuotaProvider) {
@@ -60,10 +62,6 @@ public class TieredInterfaceNetworkNode extends AbstractNetworkNode {
     @Nullable
     public InterfaceExportState getExportState() {
         return this.exportState;
-    }
-
-    public void setEnergyUsage(final long energyUsage) {
-        this.energyUsage = energyUsage;
     }
 
     public void setExportState(@Nullable final InterfaceExportState exportState) {
@@ -210,10 +208,5 @@ public class TieredInterfaceNetworkNode extends AbstractNetworkNode {
             return null;
         }
         return this.lastResults[slot];
-    }
-
-    @Override
-    public long getEnergyUsage() {
-        return this.energyUsage;
     }
 }

@@ -131,7 +131,7 @@ public class AdvancedFilterScreen extends AbstractBaseScreen<AdvancedFilterConta
             : overflowingRows * ROWS_PER_TAG;
         this.scrollbar.setMaxOffset(maxOffset);
         this.scrollbar.setEnabled(maxOffset > 0);
-        this.scrollbar.setListener(value -> this.updateWidgets());
+        this.scrollbar.setListener(_ -> this.updateWidgets());
         this.addWidget(this.scrollbar);
 
         this.searchField = new EditBox(
@@ -448,7 +448,7 @@ public class AdvancedFilterScreen extends AbstractBaseScreen<AdvancedFilterConta
             width,
             ACTION_BUTTON_HEIGHT,
             DONE,
-            btn -> this.tryConfirmAndCloseToParent()
+            _ -> this.tryConfirmAndCloseToParent()
         );
         this.addRenderableWidget(button);
     }

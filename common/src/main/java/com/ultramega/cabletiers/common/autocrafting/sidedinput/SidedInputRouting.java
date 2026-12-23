@@ -109,7 +109,7 @@ public final class SidedInputRouting {
                                         final ResourceAmount resource) {
         remainingResources.computeIfPresent(
             resource.resource(),
-            (key, amount) -> Math.max(0, amount - resource.amount())
+            (_, amount) -> Math.max(0, amount - resource.amount())
         );
     }
 

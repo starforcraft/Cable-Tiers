@@ -1,5 +1,7 @@
 package com.ultramega.cabletiers.common.importer;
 
+import com.ultramega.cabletiers.common.CableTiers;
+import com.ultramega.cabletiers.common.CableType;
 import com.ultramega.cabletiers.common.advancedfilter.AdvancedFilter;
 import com.ultramega.cabletiers.common.utils.TieredSimpleNetworkNode;
 
@@ -22,8 +24,8 @@ public class TieredImporterNetworkNode extends TieredSimpleNetworkNode {
     @Nullable
     private ImporterTransferStrategy transferStrategy;
 
-    public TieredImporterNetworkNode(final long energyUsage) {
-        super(energyUsage);
+    public TieredImporterNetworkNode(final CableTiers tier) {
+        super(tier, CableType.IMPORTER);
     }
 
     @Override
@@ -32,7 +34,7 @@ public class TieredImporterNetworkNode extends TieredSimpleNetworkNode {
         if (this.network == null || !this.isActive() || this.transferStrategy == null) {
             return;
         }
-        final int speed = this.getTier().getSpeed(this.getType());
+        final int speed = this.getSpeed();
         for (int i = 0; i < speed; i++) {
             if (!this.transferStrategy.transfer(this.filter, this.actor, this.network)) {
                 break;

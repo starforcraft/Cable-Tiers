@@ -75,13 +75,13 @@ public abstract class AbstractTieredDiskContainerBlockEntity<T extends AbstractS
         super(blockEntityType, pos, state, node);
         this.tier = tier;
         this.type = type;
-        this.diskInventory = new DiskInventory(inv -> this.onDiskChanged(), this.mainNetworkNode.getSize());
+        this.diskInventory = new DiskInventory(_ -> this.onDiskChanged(), this.mainNetworkNode.getSize());
         this.filter = TagFilterWithFuzzyMode.createAndListenForUniqueFilters(
             AdvancedResourceContainerImpl.createForFilter(tier),
             this::setChanged,
             this::setFilters
         );
-        this.mainNetworkNode.setListener(this.diskStateListener);
+        this.mainNetworkNode.setStorageListener(this.diskStateListener);
         this.setNormalizer(this.filter.createNormalizer());
     }
 

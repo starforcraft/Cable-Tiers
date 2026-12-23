@@ -8,6 +8,7 @@ import com.ultramega.cabletiers.common.autocrafting.sidedinput.SidedInputRouting
 import com.ultramega.cabletiers.common.autocrafting.sidedinput.SidedResourceAmount;
 import com.ultramega.cabletiers.common.registry.BlockEntities;
 import com.ultramega.cabletiers.common.registry.DataComponents;
+import com.ultramega.cabletiers.common.support.TieredNetworkNodeType;
 import com.ultramega.cabletiers.common.utils.ContentNames;
 
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
@@ -121,7 +122,11 @@ public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContain
             BlockEntities.INSTANCE.getTieredAutocrafters(tier),
             pos,
             state,
-            new ExtendedPatternProviderNetworkNode(Platform.getConfig().getTieredAutocrafters().getEnergyUsage(tier), tier.getAutocrafterPatternSlotCount())
+            new ExtendedPatternProviderNetworkNode(
+                new TieredNetworkNodeType(tier, CableType.AUTOCRAFTER),
+                tier.getEnergyUsage(CableType.AUTOCRAFTER),
+                tier.getAutocrafterPatternSlotCount()
+            )
         );
         this.tier = tier;
         this.steps = getSteps(0, tier);

@@ -10,7 +10,7 @@ refinedarchitect {
 
 }
 
-val runRequiredTests by tasks.registering {
+val runRequiredTests = tasks.register("runRequiredTests") {
     group = LifecycleBasePlugin.VERIFICATION_GROUP
     description = "Runs tests required before building or publishing Cable Tiers."
 
@@ -25,8 +25,8 @@ tasks.named("build") {
     dependsOn(runRequiredTests)
 }
 
-val minecraftVersion: String by project
-val currentChangelog: String by project
+val minecraftVersion = providers.gradleProperty("minecraftVersion").get()
+val currentChangelog = providers.gradleProperty("currentChangelog").get()
 
 publishMods {
     changelog = currentChangelog

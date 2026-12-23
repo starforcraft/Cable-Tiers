@@ -31,7 +31,7 @@ public final class PatternItemMixin {
     @Inject(method = "getTooltipImage", at = @At("HEAD"))
     public void getTooltipImage(final ItemStack stack, final CallbackInfoReturnable<Optional<TooltipComponent>> cir) {
         final PatternState state = stack.get(DataComponents.INSTANCE.getPatternState());
-        if (state == null || SENT_SIDED_RESOURCES_DATA.computeIfAbsent(state.id(), (uuid) -> false)) {
+        if (state == null || SENT_SIDED_RESOURCES_DATA.computeIfAbsent(state.id(), (_) -> false)) {
             return;
         }
 

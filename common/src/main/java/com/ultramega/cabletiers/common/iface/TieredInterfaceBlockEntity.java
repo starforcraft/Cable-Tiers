@@ -67,7 +67,7 @@ public class TieredInterfaceBlockEntity extends AbstractBaseNetworkNodeContainer
             BlockEntities.INSTANCE.getTieredInterfaces(tier),
             pos,
             state,
-            new TieredInterfaceNetworkNode(tier.getEnergyUsage(CableType.INTERFACE))
+            new TieredInterfaceNetworkNode(tier)
         );
         this.tier = tier;
         this.mainNetworkNode.setTransferQuotaProvider((resource) -> TieredInterfaceBlockEntity.getTransferQuota(tier, resource));

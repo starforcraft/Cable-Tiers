@@ -1,5 +1,7 @@
 package com.ultramega.cabletiers.common.constructordestructor;
 
+import com.ultramega.cabletiers.common.CableTiers;
+import com.ultramega.cabletiers.common.CableType;
 import com.ultramega.cabletiers.common.advancedfilter.AdvancedFilter;
 import com.ultramega.cabletiers.common.utils.TieredSimpleNetworkNode;
 
@@ -25,8 +27,8 @@ public class TieredDestructorNetworkNode extends TieredSimpleNetworkNode {
     @Nullable
     private Supplier<Player> playerProvider;
 
-    TieredDestructorNetworkNode(final long energyUsage) {
-        super(energyUsage);
+    TieredDestructorNetworkNode(final CableTiers tier) {
+        super(tier, CableType.DESTRUCTOR);
     }
 
     void setStrategy(@Nullable final DestructorStrategy strategy) {
@@ -57,7 +59,7 @@ public class TieredDestructorNetworkNode extends TieredSimpleNetworkNode {
             return;
         }
         final Player player = this.playerProvider.get();
-        final int speed = this.getTier().getSpeed(this.getType());
+        final int speed = this.getSpeed();
         for (int i = 0; i < speed; i++) {
             if (!this.strategy.apply(this.filter, this.actor, this::getNetwork, player)) {
                 break;

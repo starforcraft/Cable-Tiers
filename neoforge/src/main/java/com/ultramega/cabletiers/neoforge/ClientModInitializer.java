@@ -49,7 +49,7 @@ public final class ClientModInitializer extends AbstractClientModInitializer {
         for (final CableTiers tier : CableTiers.values()) {
             BlockEntityRenderers.register(
                 BlockEntities.INSTANCE.getTieredDiskInterfaces(tier),
-                ctx -> new TieredDiskInterfaceBlockEntityRenderer<>()
+                _ -> new TieredDiskInterfaceBlockEntityRenderer<>()
             );
         }
     }

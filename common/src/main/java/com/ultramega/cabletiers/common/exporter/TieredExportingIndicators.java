@@ -24,7 +24,7 @@ public class TieredExportingIndicators {
     public TieredExportingIndicators(final List<ExportingIndicator> indicators) {
         this.filterContainer = null;
         this.indicators = indicators;
-        this.indicatorProvider = (i, j) -> ExportingIndicator.NONE;
+        this.indicatorProvider = (_, _) -> ExportingIndicator.NONE;
         this.includeEmptySlots = false;
     }
 

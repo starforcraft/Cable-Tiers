@@ -15,7 +15,7 @@ public final class RefinedTypesIntegration {
         event.registerBlockEntity(
             Capabilities.Energy.BLOCK,
             BlockEntities.INSTANCE.getTieredInterfaces(tier),
-            (be, side) -> new ResourceContainerEnergyHandlerAdapter(be.getExportedResources())
+            (be, _) -> new ResourceContainerEnergyHandlerAdapter(be.getExportedResources())
         );
     }
 }

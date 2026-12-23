@@ -17,11 +17,14 @@ import com.ultramega.cabletiers.common.registry.DataComponents;
 import com.ultramega.cabletiers.common.registry.Items;
 import com.ultramega.cabletiers.common.registry.Menus;
 import com.ultramega.cabletiers.common.storage.diskinterface.TieredDiskInterfaceContainerMenu;
+import com.ultramega.cabletiers.common.support.TieredNetworkNodeType;
 import com.ultramega.cabletiers.common.utils.BlockEntityProviders;
 import com.ultramega.cabletiers.common.utils.BlockEntityTierTypeFactory;
 import com.ultramega.cabletiers.common.utils.ContentIds;
 
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
+import com.refinedmods.refinedstorage.common.api.networking.NetworkMonitorDeviceCategory;
+import com.refinedmods.refinedstorage.common.api.networking.NetworkMonitorDeviceType;
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.AutocrafterData;
 import com.refinedmods.refinedstorage.common.constructordestructor.ConstructorData;
 import com.refinedmods.refinedstorage.common.content.BlockEntityTypeFactory;
@@ -161,6 +164,20 @@ public class AbstractModInitializer {
                     .persistent(SidedInputCodecs.SIDED_INPUT_CODEC)
                     .networkSynchronized(SidedInputCodecs.SIDED_INPUT_STREAM_CODEC)
                     .build()));
+    }
+
+    protected final void registerNetworkMonitorDeviceTypes() {
+        for (final CableTiers tier : CableTiers.values()) {
+            for (final CableType type : CableType.values()) {
+                RefinedStorageApi.INSTANCE.registerNetworkMonitorDeviceType(
+                    new TieredNetworkNodeType(tier, type),
+                    new NetworkMonitorDeviceType(tier.getContentId(type), tier.getContentName(type)),
+                    type == CableType.AUTOCRAFTER
+                        ? NetworkMonitorDeviceCategory.AUTOCRAFTING
+                        : NetworkMonitorDeviceCategory.INPUT_AND_OUTPUT
+                );
+            }
+        }
     }
 
     protected final void registerUpgradeMappings() {

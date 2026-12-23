@@ -119,7 +119,7 @@ public class TieredAutocrafterScreen extends AbstractBaseScreen<TieredAutocrafte
                 ScrollbarWidget.Type.NORMAL,
                 getPatternViewportHeight() - 2
             );
-            this.scrollbar.setListener(offset -> this.scrollbarChanged());
+            this.scrollbar.setListener(_ -> this.scrollbarChanged());
             this.updateScrollbarMaxOffset();
             this.addWidget(this.scrollbar);
         }
@@ -136,7 +136,7 @@ public class TieredAutocrafterScreen extends AbstractBaseScreen<TieredAutocrafte
         this.nameField.setCanLoseFocus(false);
         this.addWidget(this.nameField);
 
-        this.editButton = this.addRenderableWidget(Button.builder(EDIT, button -> this.setEditName(true))
+        this.editButton = this.addRenderableWidget(Button.builder(EDIT, _ -> this.setEditName(true))
             .pos(this.getEditButtonX(), this.topPos + this.titleLabelY - 3)
             .size(getEditButtonWidth(), 14)
             .build());

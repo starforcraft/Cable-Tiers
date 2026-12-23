@@ -189,6 +189,7 @@ public class ModInitializer extends AbstractModInitializer {
 
     private void onCommonSetup(final FMLCommonSetupEvent e) {
         this.registerUpgradeMappings();
+        this.registerNetworkMonitorDeviceTypes();
     }
 
     private void registerCapabilities(final RegisterCapabilitiesEvent event) {
@@ -209,7 +210,7 @@ public class ModInitializer extends AbstractModInitializer {
             event.registerBlockEntity(
                 Capabilities.Item.BLOCK,
                 BlockEntities.INSTANCE.getTieredDiskInterfaces(tier),
-                (be, side) -> {
+                (be, _) -> {
                     final ResourceHandler<ItemResource> diskHandler = VanillaContainerWrapper.of(be.getDiskInventory());
                     return new InsertExtractResourceHandler<>(
                         RangedResourceHandler.of(
@@ -229,12 +230,12 @@ public class ModInitializer extends AbstractModInitializer {
             event.registerBlockEntity(
                 Capabilities.Item.BLOCK,
                 BlockEntities.INSTANCE.getTieredInterfaces(tier),
-                (be, side) -> VanillaContainerWrapper.of(be.getExportedResourcesAsContainer())
+                (be, _) -> VanillaContainerWrapper.of(be.getExportedResourcesAsContainer())
             );
             event.registerBlockEntity(
                 Capabilities.Fluid.BLOCK,
                 BlockEntities.INSTANCE.getTieredInterfaces(tier),
-                (be, side) -> new ExpandedResourceContainerResourceHandlerAdapter(be.getExportedResources())
+                (be, _) -> new ExpandedResourceContainerResourceHandlerAdapter(be.getExportedResources())
             );
             if (hasRSMekanismIntegration) {
                 MekanismIntegration.registerCapabilities(tier, event);
@@ -258,7 +259,7 @@ public class ModInitializer extends AbstractModInitializer {
         event.registerBlockEntity(
             RefinedStorageNeoForgeApi.INSTANCE.getNetworkNodeContainerProviderCapability(),
             type,
-            (be, side) -> be.getContainerProvider()
+            (be, _) -> be.getContainerProvider()
         );
     }
 

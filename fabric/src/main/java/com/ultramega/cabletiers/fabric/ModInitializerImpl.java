@@ -96,6 +96,7 @@ public class ModInitializerImpl extends AbstractModInitializer implements Refine
         this.registerBlocks(new DirectRegistryCallback<>(BuiltInRegistries.BLOCK), BLOCK_ENTITY_PROVIDERS);
         this.registerItems(new DirectRegistryCallback<>(BuiltInRegistries.ITEM));
         this.registerUpgradeMappings();
+        this.registerNetworkMonitorDeviceTypes();
         this.registerBlockEntities(
             new DirectRegistryCallback<>(BuiltInRegistries.BLOCK_ENTITY_TYPE),
             new BlockEntityTierTypeFactory() {
@@ -152,7 +153,7 @@ public class ModInitializerImpl extends AbstractModInitializer implements Refine
                 BlockEntities.INSTANCE.getTieredInterfaces(tier)
             );
             FluidStorage.SIDED.registerForBlockEntity(
-                (blockEntity, context) -> new ResourceContainerFluidStorageAdapter(blockEntity.getExportedResources()),
+                (blockEntity, _) -> new ResourceContainerFluidStorageAdapter(blockEntity.getExportedResources()),
                 BlockEntities.INSTANCE.getTieredInterfaces(tier)
             );
         }
@@ -160,7 +161,7 @@ public class ModInitializerImpl extends AbstractModInitializer implements Refine
 
     private void registerNetworkNodeContainerProvider(final BlockEntityType<? extends AbstractNetworkNodeContainerBlockEntity<?>> type) {
         RefinedStorageFabricApi.INSTANCE.getNetworkNodeContainerProviderLookup().registerForBlockEntity(
-            (be, dir) -> be.getContainerProvider(),
+            (be, _) -> be.getContainerProvider(),
             type
         );
     }

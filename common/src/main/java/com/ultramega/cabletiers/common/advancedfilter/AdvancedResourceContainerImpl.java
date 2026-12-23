@@ -186,7 +186,7 @@ public class AdvancedResourceContainerImpl extends ResourceContainerImpl {
     public static AdvancedResourceContainerImpl createForFilter(final int size) {
         return new AdvancedResourceContainerImpl(
             size,
-            resource -> Long.MAX_VALUE,
+            _ -> Long.MAX_VALUE,
             RefinedStorageApi.INSTANCE.getItemResourceFactory(),
             RefinedStorageApi.INSTANCE.getAlternativeResourceFactories()
         );

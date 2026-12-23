@@ -48,9 +48,6 @@ public abstract class AbstractTieredCableLikeBlockEntity<T extends TieredSimpleN
         super(blockEntityType, pos, state, networkNode);
         this.tier = tier;
         this.type = type;
-
-        this.mainNetworkNode.setTier(tier);
-        this.mainNetworkNode.setType(type);
     }
 
     @Override

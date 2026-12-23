@@ -51,7 +51,7 @@ public class AbstractTieredImporterBlockEntity extends AbstractTieredCableLikeBl
         super(BlockEntities.INSTANCE.getTieredImporters(tier),
             pos,
             state,
-            new TieredImporterNetworkNode(tier.getEnergyUsage(CableType.IMPORTER)),
+            new TieredImporterNetworkNode(tier),
             tier,
             CableType.IMPORTER);
         this.filter = TagFilterWithFuzzyMode.createAndListenForUniqueFilters(
@@ -60,7 +60,7 @@ public class AbstractTieredImporterBlockEntity extends AbstractTieredCableLikeBl
             this::setFilters
         );
         this.mainNetworkNode.setNormalizer(this.filter.createNormalizer());
-        this.upgradeContainer = new UpgradeContainer(getUpgradeDestination(tier), (c, upgradeEnergyUsage) -> {
+        this.upgradeContainer = new UpgradeContainer(getUpgradeDestination(tier), (_, upgradeEnergyUsage) -> {
             this.mainNetworkNode.setEnergyUsage(tier.getEnergyUsage(CableType.IMPORTER) + upgradeEnergyUsage);
             if (this.level instanceof ServerLevel serverLevel) {
                 this.initialize(serverLevel);

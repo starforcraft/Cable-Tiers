@@ -1,6 +1,5 @@
 package com.ultramega.cabletiers.common.scheduling;
 
-import com.refinedmods.refinedstorage.api.network.node.SchedulingMode;
 import com.refinedmods.refinedstorage.api.network.node.SchedulingMode.ScheduledTask;
 
 import java.util.Collections;
@@ -16,9 +15,18 @@ class TieredSchedulingModeTest {
     void defaultStopsAfterSuccessfulTask() {
         final AtomicInteger attempts = new AtomicInteger();
         final List<ScheduledTask> tasks = List.of(
-            () -> { attempts.incrementAndGet(); return false; },
-            () -> { attempts.incrementAndGet(); return true; },
-            () -> { attempts.incrementAndGet(); return true; }
+            () -> {
+                attempts.incrementAndGet();
+                return false;
+            },
+            () -> {
+                attempts.incrementAndGet();
+                return true;
+            },
+            () -> {
+                attempts.incrementAndGet();
+                return true;
+            }
         );
 
         assertThat(new DefaultSchedulingMode().execute(tasks)).isTrue();
@@ -28,7 +36,10 @@ class TieredSchedulingModeTest {
     @Test
     void defaultReturnsFalseAfterTryingAllTasks() {
         final AtomicInteger attempts = new AtomicInteger();
-        final ScheduledTask task = () -> { attempts.incrementAndGet(); return false; };
+        final ScheduledTask task = () -> {
+            attempts.incrementAndGet();
+            return false;
+        };
 
         assertThat(new DefaultSchedulingMode().execute(List.of(task, task))).isFalse();
         assertThat(attempts).hasValue(2);
@@ -39,8 +50,14 @@ class TieredSchedulingModeTest {
         final AtomicInteger attempts = new AtomicInteger();
         final RandomSchedulingMode mode = new RandomSchedulingMode(Collections::reverse);
         final List<ScheduledTask> tasks = List.of(
-            () -> { attempts.addAndGet(100); return true; },
-            () -> { attempts.incrementAndGet(); return false; }
+            () -> {
+                attempts.addAndGet(100);
+                return true;
+            },
+            () -> {
+                attempts.incrementAndGet();
+                return false;
+            }
         );
 
         assertThat(mode.execute(tasks)).isTrue();
@@ -55,7 +72,10 @@ class TieredSchedulingModeTest {
         final AtomicInteger firstTaskRuns = new AtomicInteger();
         final RoundRobinSchedulingMode mode = new RoundRobinSchedulingMode(new RoundRobinSchedulingMode.State(changes::incrementAndGet, 2));
         final List<ScheduledTask> tasks = List.of(
-            () -> { firstTaskRuns.incrementAndGet(); return true; },
+            () -> {
+                firstTaskRuns.incrementAndGet();
+                return true;
+            },
             () -> false,
             () -> false
         );
@@ -73,10 +93,17 @@ class TieredSchedulingModeTest {
     @Test
     void idleRoundRobinNeedsAtMostTwoPasses() {
         final AtomicInteger attempts = new AtomicInteger();
-        final RoundRobinSchedulingMode mode = new RoundRobinSchedulingMode(new RoundRobinSchedulingMode.State(() -> {}, 1));
+        final RoundRobinSchedulingMode mode = new RoundRobinSchedulingMode(new RoundRobinSchedulingMode.State(() -> {
+        }, 1));
         final List<ScheduledTask> tasks = List.of(
-            () -> { attempts.incrementAndGet(); return false; },
-            () -> { attempts.incrementAndGet(); return false; }
+            () -> {
+                attempts.incrementAndGet();
+                return false;
+            },
+            () -> {
+                attempts.incrementAndGet();
+                return false;
+            }
         );
 
         assertThat(mode.execute(tasks)).isTrue(); // Reset to index 0

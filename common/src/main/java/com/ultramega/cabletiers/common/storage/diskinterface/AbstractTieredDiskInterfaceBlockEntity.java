@@ -6,6 +6,7 @@ import com.ultramega.cabletiers.common.TieredUpgradeDestinations;
 import com.ultramega.cabletiers.common.registry.BlockEntities;
 import com.ultramega.cabletiers.common.storage.AbstractTieredDiskContainerBlockEntity;
 import com.ultramega.cabletiers.common.storage.AdvancedStorageTransferNetworkNode;
+import com.ultramega.cabletiers.common.support.TieredNetworkNodeType;
 
 import com.refinedmods.refinedstorage.api.network.impl.node.storagetransfer.StorageTransferListener;
 import com.refinedmods.refinedstorage.api.network.impl.node.storagetransfer.StorageTransferMode;
@@ -48,12 +49,13 @@ public abstract class AbstractTieredDiskInterfaceBlockEntity extends AbstractTie
 
     protected AbstractTieredDiskInterfaceBlockEntity(final CableTiers tier, final BlockPos pos, final BlockState state) {
         super(BlockEntities.INSTANCE.getTieredDiskInterfaces(tier), pos, state, new AdvancedStorageTransferNetworkNode(
+            new TieredNetworkNodeType(tier, CableType.DISK_INTERFACE),
             tier.getEnergyUsage(CableType.DISK_INTERFACE),
             com.refinedmods.refinedstorage.common.Platform.INSTANCE.getConfig().getDiskInterface().getEnergyUsagePerDisk(),
             AMOUNT_OF_DISKS
         ), tier, CableType.DISK_INTERFACE);
-        this.upgradeContainer = new UpgradeContainer(getUpgradeDestination(tier), (c, upgradeEnergyUsage) -> {
-            this.mainNetworkNode.setEnergyUsage(tier.getEnergyUsage(CableType.DISK_INTERFACE) + upgradeEnergyUsage);
+        this.upgradeContainer = new UpgradeContainer(getUpgradeDestination(tier), (_, upgradeEnergyUsage) -> {
+            this.mainNetworkNode.setBaseEnergyUsage(tier.getEnergyUsage(CableType.DISK_INTERFACE) + upgradeEnergyUsage);
         }, this::setChanged) {
             @Override
             public boolean has(final UpgradeItem upgradeItem) {

@@ -46,7 +46,7 @@ public class AutocrafterImportModeSideButtonWidget extends AbstractSideButtonWid
     }
 
     private static OnPress createPressAction(final ClientProperty<ImportMode> property) {
-        return btn -> property.setValue(property.getValue().toggle());
+        return _ -> property.setValue(property.getValue().toggle());
     }
 
     @Override

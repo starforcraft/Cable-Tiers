@@ -49,7 +49,7 @@ public class AbstractTieredDestructorBlockEntity extends AbstractTieredCableLike
         super(BlockEntities.INSTANCE.getTieredDestructors(tier),
             pos,
             state,
-            new TieredDestructorNetworkNode(tier.getEnergyUsage(CableType.DESTRUCTOR)),
+            new TieredDestructorNetworkNode(tier),
             tier,
             CableType.DESTRUCTOR);
         this.filter = TagFilterWithFuzzyMode.createAndListenForUniqueFilters(
@@ -57,7 +57,7 @@ public class AbstractTieredDestructorBlockEntity extends AbstractTieredCableLike
             this::setChanged,
             this::setFilters
         );
-        this.upgradeContainer = new UpgradeContainer(getUpgradeDestination(tier), (c, upgradeEnergyUsage) -> {
+        this.upgradeContainer = new UpgradeContainer(getUpgradeDestination(tier), (_, upgradeEnergyUsage) -> {
             this.mainNetworkNode.setEnergyUsage(tier.getEnergyUsage(CableType.DESTRUCTOR) + upgradeEnergyUsage);
             if (this.level instanceof ServerLevel serverLevel) {
                 this.initialize(serverLevel);

@@ -6,6 +6,7 @@ import com.refinedmods.refinedstorage.api.network.impl.node.AbstractStorageConta
 import com.refinedmods.refinedstorage.api.network.impl.node.storagetransfer.StorageTransferListener;
 import com.refinedmods.refinedstorage.api.network.impl.node.storagetransfer.StorageTransferMode;
 import com.refinedmods.refinedstorage.api.network.node.NetworkNodeActor;
+import com.refinedmods.refinedstorage.api.network.node.NetworkNodeType;
 import com.refinedmods.refinedstorage.api.network.storage.StorageNetworkComponent;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -37,8 +38,11 @@ public class AdvancedStorageTransferNetworkNode extends AbstractStorageContainer
     @Nullable
     private StorageTransferListener listener;
 
-    public AdvancedStorageTransferNetworkNode(final long energyUsage, final long energyUsagePerStorage, final int size) {
-        super(energyUsage, energyUsagePerStorage, size);
+    public AdvancedStorageTransferNetworkNode(final NetworkNodeType type,
+                                              final long baseEnergyUsage,
+                                              final long energyUsagePerStorage,
+                                              final int size) {
+        super(type, baseEnergyUsage, energyUsagePerStorage, size);
     }
 
     public void setMode(final StorageTransferMode mode) {

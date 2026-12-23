@@ -2,30 +2,21 @@ package com.ultramega.cabletiers.common.utils;
 
 import com.ultramega.cabletiers.common.CableTiers;
 import com.ultramega.cabletiers.common.CableType;
+import com.ultramega.cabletiers.common.support.TieredNetworkNodeType;
 
-import com.refinedmods.refinedstorage.api.network.impl.node.SimpleNetworkNode;
+import com.refinedmods.refinedstorage.api.network.impl.node.ConfigurableEnergyNetworkNode;
 
-public abstract class TieredSimpleNetworkNode extends SimpleNetworkNode {
-    private CableTiers tier;
-    private CableType type;
+public abstract class TieredSimpleNetworkNode extends ConfigurableEnergyNetworkNode {
+    private final CableTiers tier;
+    private final CableType cableType;
 
-    public TieredSimpleNetworkNode(final long energyUsage) {
-        super(energyUsage);
-    }
-
-    public void setTier(final CableTiers tier) {
+    protected TieredSimpleNetworkNode(final CableTiers tier, final CableType cableType) {
+        super(new TieredNetworkNodeType(tier, cableType), tier.getEnergyUsage(cableType));
         this.tier = tier;
+        this.cableType = cableType;
     }
 
-    public void setType(final CableType type) {
-        this.type = type;
-    }
-
-    public CableTiers getTier() {
-        return this.tier;
-    }
-
-    public CableType getType() {
-        return this.type;
+    protected int getSpeed() {
+        return this.tier.getSpeed(this.cableType);
     }
 }

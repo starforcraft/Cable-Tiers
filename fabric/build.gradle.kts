@@ -29,7 +29,7 @@ repositories {
     }
 }
 
-val modVersion: String by project
+val modVersion = providers.gradleProperty("modVersion").get()
 
 refinedarchitect {
     modId = "cabletiers"
@@ -41,12 +41,12 @@ base {
     archivesName.set("cabletiers-fabric")
 }
 
-val minecraftVersion: String by project
-val refinedstorageVersion: String by project
-val jadeVersionFabric: String by project
+val minecraftVersion = providers.gradleProperty("minecraftVersion").get()
+val refinedstorageVersion = providers.gradleProperty("refinedstorageVersion").get()
+val jadeVersionFabric = providers.gradleProperty("jadeVersionFabric").get()
 
-val commonJava by configurations.existing
-val commonResources by configurations.existing
+val commonJava = configurations.named("commonJava")
+val commonResources = configurations.named("commonResources")
 
 dependencies {
     compileOnly(project(":common"))

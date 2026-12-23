@@ -1,5 +1,7 @@
 package com.ultramega.cabletiers.common.exporter;
 
+import com.ultramega.cabletiers.common.CableTiers;
+import com.ultramega.cabletiers.common.CableType;
 import com.ultramega.cabletiers.common.scheduling.TieredSchedulingMode;
 import com.ultramega.cabletiers.common.utils.TieredSimpleNetworkNode;
 
@@ -26,8 +28,8 @@ public class TieredExporterNetworkNode extends TieredSimpleNetworkNode {
     @Nullable
     private TieredSchedulingMode schedulingMode;
 
-    public TieredExporterNetworkNode(final long energyUsage) {
-        super(energyUsage);
+    public TieredExporterNetworkNode(final CableTiers tier) {
+        super(tier, CableType.EXPORTER);
     }
 
     @Override
@@ -36,7 +38,7 @@ public class TieredExporterNetworkNode extends TieredSimpleNetworkNode {
         if (this.network == null || !this.isActive() || this.schedulingMode == null) {
             return;
         }
-        final int speed = this.getTier().getSpeed(this.getType());
+        final int speed = this.getSpeed();
         for (int i = 0; i < speed; i++) {
             if (!this.schedulingMode.execute(this.tasks)) {
                 break;

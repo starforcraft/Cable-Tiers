@@ -74,7 +74,7 @@ public class TieredDiskInterfaceContainerMenu extends AbstractTieredFilterContai
             playerInventory.player,
             new FilteredContainer(AbstractTieredDiskInterfaceBlockEntity.AMOUNT_OF_DISKS, StorageContainerItem.VALIDATOR)
         );
-        this.stillValid = p -> true;
+        this.stillValid = _ -> true;
     }
 
     private void addSlots(final Player player,
