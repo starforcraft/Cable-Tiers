@@ -25,10 +25,12 @@ tasks.named("build") {
     dependsOn(runRequiredTests)
 }
 
+val modVersion = providers.gradleProperty("modVersion").get()
 val minecraftVersion = providers.gradleProperty("minecraftVersion").get()
 val currentChangelog = providers.gradleProperty("currentChangelog").get()
 
 publishMods {
+    version = modVersion
     changelog = currentChangelog
     type = STABLE
 
@@ -43,6 +45,7 @@ publishMods {
     val mrOptions = modrinthOptions {
         accessToken = providers.environmentVariable("MODRINTH_TOKEN")
         projectId = "UsLNxQgK"
+        displayName = "Cable Tiers $modVersion"
         minecraftVersions.add(minecraftVersion)
     }
 
