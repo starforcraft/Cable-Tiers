@@ -8,10 +8,12 @@ refinedarchitect {
 
 }
 
+val modVersion: String by project
 val minecraftVersion: String by project
 val currentChangelog: String by project
 
 publishMods {
+    version = modVersion
     changelog = currentChangelog
     type = STABLE
 
@@ -26,6 +28,7 @@ publishMods {
     val mrOptions = modrinthOptions {
         accessToken = providers.environmentVariable("MODRINTH_TOKEN")
         projectId = "UsLNxQgK"
+        displayName = "Cable Tiers $modVersion"
         minecraftVersions.add(minecraftVersion)
     }
 
