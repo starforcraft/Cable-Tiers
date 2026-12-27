@@ -7,8 +7,8 @@ import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridContainerMenu;
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen;
-import com.refinedmods.refinedstorage.common.grid.AutocraftableResourceHint;
 import com.refinedmods.refinedstorage.common.grid.screen.AbstractGridScreen;
+import com.refinedmods.refinedstorage.common.support.Colors;
 import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
 import com.refinedmods.refinedstorage.common.support.widget.ScrollbarWidget;
 import com.refinedmods.refinedstorage.common.util.ClientPlatformUtil;
@@ -163,7 +163,7 @@ public class SidedInputScreen extends Screen {
             graphics.blitSprite(GUI_TEXTURED, SLOT_TEXTURE, xx, yy, INDIVIDUAL_SLOT_SIZE, INDIVIDUAL_SLOT_SIZE);
 
             if (slot.getResource() != null && this.gridContainerMenu.getRepository().isSticky(slot.getResource())) {
-                AbstractGridScreen.renderSlotBackground(graphics, slotX, slotY, false, AutocraftableResourceHint.AUTOCRAFTABLE.getColor());
+                AbstractGridScreen.renderSlotBackground(graphics, slotX, slotY, false, Colors.gridSlotAutocraftable);
             }
             if (hovering) {
                 ClientPlatformUtil.renderSlotHighlightBack(graphics, slotX, slotY);
