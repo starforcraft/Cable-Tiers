@@ -20,6 +20,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPosition
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import org.jspecify.annotations.Nullable;
 
 import static com.refinedmods.refinedstorage.common.support.Sprites.WARNING_SIZE;
 import static com.refinedmods.refinedstorage.common.util.IdentifierUtil.createTranslationAsHeading;
@@ -78,8 +79,9 @@ public class AbstractAdvancedFilterScreen<T extends AbstractTieredFilterContaine
 
     @Override
     protected void addResourceSlotTooltips(final ResourceSlot slot, final List<ClientTooltipComponent> tooltip) {
-        if (this.getMenu().getTagKeys() != null) {
-            final ResourceTag resourceTag = this.getMenu().getTagKeys().get(slot.index);
+        final List<@Nullable ResourceTag> tagKeys = this.getMenu().getTagKeys();
+        if (tagKeys != null && slot.index < tagKeys.size()) {
+            final ResourceTag resourceTag = tagKeys.get(slot.index);
             if (resourceTag != null) {
                 tooltip.add(new SmallTextClientTooltipComponent(Component.translatable("gui.cabletiers.advanced_filter.tag_filter")
                     .append(": ")

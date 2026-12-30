@@ -165,14 +165,15 @@ public class AdvancedResourceContainerImpl extends ResourceContainerImpl {
 
     public void load(final TagResourceContainerContents contents) {
         super.load(contents.resourceContents());
-        this.filterTags = contents.filterTags()
-            .stream()
-            .map(optional -> optional.orElse(null))
-            .toArray(ResourceTag[]::new);
-        this.fakeStartIndices = contents.fakeStartIndices()
+        // The contents could have been saved with a different size, always keep the size of this container
+        this.filterTags = new ResourceTag[this.size()];
+        for (int i = 0; i < this.size() && i < contents.filterTags().size(); ++i) {
+            this.filterTags[i] = contents.filterTags().get(i).orElse(null);
+        }
+        this.fakeStartIndices = Arrays.copyOf(contents.fakeStartIndices()
             .stream()
             .mapToInt(Integer::intValue)
-            .toArray();
+            .toArray(), this.size());
     }
 
     public List<Integer> getFakeStartIndices() {

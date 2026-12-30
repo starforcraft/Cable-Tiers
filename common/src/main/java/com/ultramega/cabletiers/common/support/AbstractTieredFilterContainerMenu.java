@@ -56,7 +56,8 @@ public abstract class AbstractTieredFilterContainerMenu<T extends TagFiltering> 
         this.addSlots(player, resourceContainer, upgradeContainer);
 
         this.blockEntity.setOnChanged(() -> {
-            if (player instanceof ServerPlayer serverPlayer) {
+            // The block entity can outlive this menu, so don't send its filter tags to another menu
+            if (player instanceof ServerPlayer serverPlayer && serverPlayer.containerMenu == this) {
                 blockEntity.sendFilterTagsToClient(serverPlayer);
             }
         });
