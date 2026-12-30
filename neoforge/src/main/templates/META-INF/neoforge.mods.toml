@@ -31,5 +31,5 @@ side="BOTH"
 [[dependencies.cabletiers]]
 modId = "refinedstorage"
 type = "required"
-versionRange = "[2.0.11,3)"
+versionRange = "[2.0.15,3)"
 side = "BOTH"

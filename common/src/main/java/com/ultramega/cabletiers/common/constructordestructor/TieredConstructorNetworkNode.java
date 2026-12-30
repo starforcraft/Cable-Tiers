@@ -22,6 +22,8 @@ import static com.ultramega.cabletiers.common.advancedfilter.TagFilterWithFuzzyM
 public class TieredConstructorNetworkNode extends TieredSimpleNetworkNode {
     private final Actor actor = new NetworkNodeActor(this);
     private final List<TieredConstructorTask> tasks = new ArrayList<>();
+    // A filter has multiple tasks if it filters on a tag
+    private final List<List<TieredConstructorTask>> tasksPerFilter = new ArrayList<>();
 
     @Nullable
     private Supplier<Player> playerProvider;
@@ -62,21 +64,36 @@ public class TieredConstructorNetworkNode extends TieredSimpleNetworkNode {
 
     @Nullable
     public ConstructorStrategy.Result getLastResult(final int filterIndex, final int fakeIndex) {
-        return tasks.get(filterIndex + fakeIndex).lastResult;
+        final TieredConstructorTask task = this.getTask(filterIndex, fakeIndex);
+        return task != null ? task.lastResult : null;
+    }
+
+    @Nullable
+    private TieredConstructorTask getTask(final int filterIndex, final int fakeIndex) {
+        if (filterIndex >= this.tasksPerFilter.size()) {
+            return null;
+        }
+        final List<TieredConstructorTask> filterTasks = this.tasksPerFilter.get(filterIndex);
+        return fakeIndex < filterTasks.size() ? filterTasks.get(fakeIndex) : null;
     }
 
     void setFilters(final List<ResourceKey> filters, final List<ResourceTag> tagFilters) {
-        final List<TieredConstructorTask> updatedTasks = new ArrayList<>();
+        final List<List<TieredConstructorTask>> updatedTasks = new ArrayList<>();
         for (int i = 0; i < filters.size(); ++i) {
+            final List<TieredConstructorTask> filterTasks = new ArrayList<>();
             for (final ResourceKey resource : getResourcesFromFilter(filters, tagFilters, i)) {
-                final ConstructorStrategy.Result lastResult = (i < this.tasks.size() && this.tasks.get(i).filter.equals(resource))
-                    ? this.tasks.get(i).lastResult
+                final TieredConstructorTask previousTask = this.getTask(i, filterTasks.size());
+                final ConstructorStrategy.Result lastResult = previousTask != null && previousTask.filter.equals(resource)
+                    ? previousTask.lastResult
                     : null;
-                updatedTasks.add(new TieredConstructorTask(resource, lastResult));
+                filterTasks.add(new TieredConstructorTask(resource, lastResult));
             }
+            updatedTasks.add(filterTasks);
         }
+        this.tasksPerFilter.clear();
+        this.tasksPerFilter.addAll(updatedTasks);
         this.tasks.clear();
-        this.tasks.addAll(updatedTasks);
+        updatedTasks.forEach(this.tasks::addAll);
     }
 
     class TieredConstructorTask implements SchedulingMode.ScheduledTask {

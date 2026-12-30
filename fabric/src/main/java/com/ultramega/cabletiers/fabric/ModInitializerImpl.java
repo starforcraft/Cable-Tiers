@@ -22,6 +22,7 @@ import com.ultramega.cabletiers.common.storage.diskinterface.AbstractTieredDiskI
 import com.ultramega.cabletiers.common.utils.BlockEntityProviders;
 import com.ultramega.cabletiers.common.utils.BlockEntityTierProvider;
 import com.ultramega.cabletiers.common.utils.BlockEntityTierTypeFactory;
+import com.ultramega.cabletiers.common.utils.TagsCache;
 import com.ultramega.cabletiers.fabric.constructordestructor.FabricTieredConstructorBlockEntity;
 import com.ultramega.cabletiers.fabric.constructordestructor.FabricTieredDestructorBlockEntity;
 import com.ultramega.cabletiers.fabric.exporter.FabricTieredExporterBlockEntity;
@@ -49,6 +50,7 @@ import java.util.function.Predicate;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.Toml4jConfigSerializer;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -238,5 +240,6 @@ public class ModInitializerImpl extends AbstractModInitializer implements Refine
     @Override
     public void onInitialize() {
         AutoConfig.register(ConfigImpl.class, Toml4jConfigSerializer::new);
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> TagsCache.invalidateAll());
     }
 }

@@ -96,7 +96,7 @@ public class AdvancedResourceContainerImpl extends ResourceContainerImpl {
     }
 
     public void setFakeStartIndex(final int index, final int fakeStartIndex) {
-        this.fakeStartIndices[index] = fakeStartIndex; //TODO: WHY THE FUCK IS THIS NOT SAVED??
+        this.fakeStartIndices[index] = fakeStartIndex;
     }
 
     public void setFakeShowcaseIndex(final int index, final int fakeShowcaseIndex) {
@@ -113,6 +113,7 @@ public class AdvancedResourceContainerImpl extends ResourceContainerImpl {
 
     public void setFilterTag(final int index, @Nullable final ResourceTag resourceTag) {
         filterTags[index] = resourceTag;
+        fakeStartIndices[index] = 0;
     }
 
     public @Nullable TagKey<?> getFilterTag(final int index) {
@@ -159,7 +160,6 @@ public class AdvancedResourceContainerImpl extends ResourceContainerImpl {
 
     public void resetFakeFilters() {
         fakeSlots = new ResourceAmount[fakeSlots.length];
-        fakeStartIndices = new int[fakeSlots.length];
         fakeShowcaseIndices = new int[fakeSlots.length];
         Arrays.fill(fakeShowcaseIndices, -1);
     }
@@ -178,6 +178,13 @@ public class AdvancedResourceContainerImpl extends ResourceContainerImpl {
         // The tag could have been saved with a different size, always keep the size of this container
         this.filterTags = Arrays.copyOf(filterTagsFromTag(tag), size());
         this.fakeStartIndices = Arrays.copyOf(tag.getIntArray(TAG_FILTER_INDICES), size());
+        // Older versions could save an index that doesn't belong to the tag anymore
+        for (int i = 0; i < size(); ++i) {
+            final ResourceTag filterTag = this.filterTags[i];
+            if (filterTag == null || this.fakeStartIndices[i] < 0 || this.fakeStartIndices[i] >= filterTag.resources().size()) {
+                this.fakeStartIndices[i] = 0;
+            }
+        }
     }
 
     private ListTag filterTagsToTag() {

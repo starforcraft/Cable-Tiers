@@ -7,8 +7,8 @@ import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridContainerMenu;
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen;
-import com.refinedmods.refinedstorage.common.grid.AutocraftableResourceHint;
 import com.refinedmods.refinedstorage.common.grid.screen.AbstractGridScreen;
+import com.refinedmods.refinedstorage.common.support.Colors;
 import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
 import com.refinedmods.refinedstorage.common.support.widget.ScrollbarWidget;
 
@@ -170,7 +170,7 @@ public class SidedInputScreen extends Screen {
                     slotX,
                     slotY,
                     false,
-                    AutocraftableResourceHint.AUTOCRAFTABLE.getColor()
+                    Colors.gridSlotAutocraftable
                 );
             }
             final List<Component> resourceTooltips = ResourceSlotRendering.render(graphics, slot, slotX, slotY);
