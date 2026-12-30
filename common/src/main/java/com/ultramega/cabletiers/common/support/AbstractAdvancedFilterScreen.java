@@ -75,8 +75,9 @@ public class AbstractAdvancedFilterScreen<T extends AbstractTieredFilterContaine
 
     @Override
     protected void addResourceSlotTooltips(final ResourceSlot slot, final List<ClientTooltipComponent> tooltip) {
-        if (getMenu().getTagKeys() != null) {
-            final ResourceTag resourceTag = getMenu().getTagKeys().get(slot.index);
+        final List<ResourceTag> tagKeys = getMenu().getTagKeys();
+        if (tagKeys != null && slot.index < tagKeys.size()) {
+            final ResourceTag resourceTag = tagKeys.get(slot.index);
             if (resourceTag != null) {
                 tooltip.add(new SmallTextClientTooltipComponent(Component.translatable("gui.cabletiers.advanced_filter.tag_filter")
                     .append(": ")

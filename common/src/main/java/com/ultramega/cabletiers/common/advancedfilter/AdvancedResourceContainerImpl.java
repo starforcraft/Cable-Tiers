@@ -175,8 +175,9 @@ public class AdvancedResourceContainerImpl extends ResourceContainerImpl {
     @Override
     public void fromTag(final CompoundTag tag, final HolderLookup.Provider provider) {
         super.fromTag(tag, provider);
-        this.filterTags = filterTagsFromTag(tag);
-        this.fakeStartIndices = tag.getIntArray(TAG_FILTER_INDICES);
+        // The tag could have been saved with a different size, always keep the size of this container
+        this.filterTags = Arrays.copyOf(filterTagsFromTag(tag), size());
+        this.fakeStartIndices = Arrays.copyOf(tag.getIntArray(TAG_FILTER_INDICES), size());
     }
 
     private ListTag filterTagsToTag() {
