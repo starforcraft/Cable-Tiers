@@ -5,11 +5,12 @@ import com.refinedmods.refinedstorage.common.api.support.resource.ResourceTag;
 
 import java.util.Collections;
 import java.util.List;
-
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class TagsCache {
-    private static final Object2ObjectOpenHashMap<PlatformResourceKey, List<ResourceTag>> CACHE = new Object2ObjectOpenHashMap<>();
+    // Used by both the client and the server thread
+    private static final Map<PlatformResourceKey, List<ResourceTag>> CACHE = new ConcurrentHashMap<>();
 
     private TagsCache() {
     }
