@@ -40,7 +40,7 @@ public abstract class MixinProcessingPatternClientTooltipComponent implements Si
             return;
         }
 
-        final int maxSize = inputs.size();
+        final int maxSize = Math.min(inputs.size(), cabletiers$sidedResources.size());
         for (int row = 0; row < rows; ++row) {
             for (int column = 0; column < 3; ++column) {
                 final int slotX = x + column * 18;

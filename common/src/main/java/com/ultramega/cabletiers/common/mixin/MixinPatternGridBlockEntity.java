@@ -58,7 +58,8 @@ public abstract class MixinPatternGridBlockEntity extends AbstractGridBlockEntit
 
     @Inject(method = "loadAdditional", at = @At("TAIL"))
     private void loadAdditional(final CompoundTag tag, final HolderLookup.Provider provider, final CallbackInfo ci) {
-        cabletiers$sidedResources.clear();
+        // The current list can be immutable when it was loaded before
+        this.cabletiers$sidedResources = new ArrayList<>();
 
         if (tag.contains(TAG_SIDED_RESOURCES)) {
             this.cabletiers$sidedResources = SidedResourceAmount.OPTIONAL_LIST_CODEC.parse(NbtOps.INSTANCE, tag.getCompound(TAG_SIDED_RESOURCES)).result().orElseThrow();
