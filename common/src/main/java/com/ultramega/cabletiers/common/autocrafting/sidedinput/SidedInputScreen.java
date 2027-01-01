@@ -5,7 +5,7 @@ import com.ultramega.cabletiers.common.utils.ResourceSlotRendering;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.common.Platform;
-import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridContainerMenu;
+import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.AbstractPatternGridContainerMenu;
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen;
 import com.refinedmods.refinedstorage.common.grid.screen.AbstractGridScreen;
 import com.refinedmods.refinedstorage.common.support.Colors;
@@ -57,7 +57,7 @@ public class SidedInputScreen extends Screen {
     private static final int DIRECTION_SIZE = 14;
     private static final int INDIVIDUAL_SLOT_SIZE = 18;
 
-    private final PatternGridContainerMenu gridContainerMenu;
+    private final AbstractPatternGridContainerMenu gridContainerMenu;
     private final Component gridTitle;
     private final List<ResourceSlot> processingInputSlots = new ArrayList<>();
     @Nullable
@@ -76,7 +76,9 @@ public class SidedInputScreen extends Screen {
     private int leftPos;
     private int topPos;
 
-    public SidedInputScreen(final PatternGridContainerMenu gridContainerMenu, final Component gridTitle, final List<Optional<SidedResourceAmount>> sidedResources) {
+    public SidedInputScreen(final AbstractPatternGridContainerMenu gridContainerMenu,
+                            final Component gridTitle,
+                            final List<Optional<SidedResourceAmount>> sidedResources) {
         super(Component.empty());
         this.gridContainerMenu = gridContainerMenu;
         this.gridTitle = gridTitle;
@@ -101,7 +103,7 @@ public class SidedInputScreen extends Screen {
         }
 
         this.imageWidth = 140;
-        this.imageHeight = 99;
+        this.imageHeight = 100;
     }
 
     @Override

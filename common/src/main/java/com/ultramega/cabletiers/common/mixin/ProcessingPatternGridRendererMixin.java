@@ -3,7 +3,7 @@ package com.ultramega.cabletiers.common.mixin;
 import com.ultramega.cabletiers.common.autocrafting.sidedinput.SidedInput;
 import com.ultramega.cabletiers.common.autocrafting.sidedinput.SidedResourceAmount;
 
-import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridContainerMenu;
+import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.AbstractPatternGridContainerMenu;
 import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
 
 import java.util.Optional;
@@ -25,7 +25,7 @@ import static com.ultramega.cabletiers.common.utils.ClientUtils.renderDirectionT
 public final class ProcessingPatternGridRendererMixin {
     @Shadow(remap = false)
     @Final
-    private PatternGridContainerMenu menu;
+    private AbstractPatternGridContainerMenu menu;
     @Shadow(remap = false)
     @Final
     private int topPos;

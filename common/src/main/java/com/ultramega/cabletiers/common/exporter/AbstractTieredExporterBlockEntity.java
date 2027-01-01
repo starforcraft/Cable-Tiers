@@ -9,14 +9,17 @@ import com.ultramega.cabletiers.common.registry.BlockEntities;
 import com.ultramega.cabletiers.common.scheduling.TieredSchedulingModeContainer;
 import com.ultramega.cabletiers.common.support.AbstractTieredCableLikeBlockEntity;
 
+import com.refinedmods.refinedstorage.api.network.impl.node.exporter.ExporterNetworkNode;
 import com.refinedmods.refinedstorage.api.network.node.exporter.ExporterTransferStrategy;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
 import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.exporter.ExporterTransferStrategyFactory;
+import com.refinedmods.refinedstorage.common.api.storage.root.FuzzyRootStorage;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceContainer;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceTag;
 import com.refinedmods.refinedstorage.common.api.upgrade.UpgradeDestination;
 import com.refinedmods.refinedstorage.common.api.upgrade.UpgradeItem;
+import com.refinedmods.refinedstorage.common.autocrafting.OwnedAutocraftingTasksCodec;
 import com.refinedmods.refinedstorage.common.content.Items;
 import com.refinedmods.refinedstorage.common.exporter.ExporterData;
 import com.refinedmods.refinedstorage.common.support.SchedulingModeType;
@@ -26,6 +29,7 @@ import com.refinedmods.refinedstorage.common.support.resource.ResourceContainerD
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeContainer;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeDestinations;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -49,6 +53,7 @@ import org.slf4j.LoggerFactory;
 public class AbstractTieredExporterBlockEntity extends AbstractTieredCableLikeBlockEntity<TieredExporterNetworkNode>
     implements NetworkNodeExtendedMenuProvider<ExporterData> {
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractTieredExporterBlockEntity.class);
+    private static final String TAG_AUTOCRAFTING_TASKS = "autocraftingTasks";
 
     private final TieredSchedulingModeContainer schedulingModeContainer;
 
@@ -59,6 +64,7 @@ public class AbstractTieredExporterBlockEntity extends AbstractTieredCableLikeBl
             new TieredExporterNetworkNode(tier),
             tier,
             CableType.EXPORTER);
+        this.mainNetworkNode.setAutocraftingTasksListener(this::setChanged);
         this.filter = TagFilterWithFuzzyMode.createAndListenForFilters(
             AdvancedResourceContainerImpl.createForFilter(tier),
             this::setChanged,
@@ -122,6 +128,18 @@ public class AbstractTieredExporterBlockEntity extends AbstractTieredCableLikeBl
     }
 
     @Override
+    public void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        output.store(TAG_AUTOCRAFTING_TASKS, OwnedAutocraftingTasksCodec.CODEC, this.mainNetworkNode.getAutocraftingTasks());
+    }
+
+    @Override
+    public void loadAdditional(final ValueInput input) {
+        input.read(TAG_AUTOCRAFTING_TASKS, OwnedAutocraftingTasksCodec.CODEC).ifPresent(this.mainNetworkNode::setAutocraftingTasks);
+        super.loadAdditional(input);
+    }
+
+    @Override
     public void writeConfiguration(final ValueOutput output) {
         super.writeConfiguration(output);
         this.schedulingModeContainer.store(output);
@@ -139,6 +157,10 @@ public class AbstractTieredExporterBlockEntity extends AbstractTieredCableLikeBl
         final ExporterTransferStrategy strategy = this.createStrategy(level, direction);
         LOGGER.debug("Initialized exporter at {} with strategy {}", this.worldPosition, strategy);
         this.mainNetworkNode.setTransferStrategy(strategy);
+        this.mainNetworkNode.setAutocrafting(this.upgradeContainer.has(Items.INSTANCE.getAutocraftingUpgrade()));
+        this.mainNetworkNode.setExpander(this.filter.isFuzzyMode()
+            ? FuzzyRootStorage.expander()
+            : (_, resource) -> Collections.singletonList(resource));
     }
 
     private ExporterTransferStrategy createStrategy(final ServerLevel serverLevel, final Direction direction) {
@@ -153,8 +175,7 @@ public class AbstractTieredExporterBlockEntity extends AbstractTieredCableLikeBl
                     serverLevel,
                     sourcePosition,
                     incomingDirection,
-                    this.upgradeContainer,
-                    this.filter.isFuzzyMode()
+                    this.upgradeContainer
                 )
             ));
         return new CompositeExporterTransferStrategy(strategies);
@@ -193,7 +214,7 @@ public class AbstractTieredExporterBlockEntity extends AbstractTieredCableLikeBl
         );
     }
 
-    private ExportingIndicator toExportingIndicator(final ExporterTransferStrategy.@Nullable Result result) {
+    private ExportingIndicator toExportingIndicator(final ExporterNetworkNode.@Nullable Result result) {
         return switch (result) {
             case DESTINATION_DOES_NOT_ACCEPT -> ExportingIndicator.DESTINATION_DOES_NOT_ACCEPT_RESOURCE;
             case RESOURCE_MISSING -> ExportingIndicator.RESOURCE_MISSING;

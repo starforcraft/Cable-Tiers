@@ -6,6 +6,7 @@ import com.ultramega.cabletiers.common.autocrafting.sidedinput.SidedInputScreen;
 import com.ultramega.cabletiers.common.packet.c2s.RequestSidedResourcesPacket;
 
 import com.refinedmods.refinedstorage.common.Platform;
+import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.AbstractPatternGridContainerMenu;
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridContainerMenu;
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen;
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternType;
@@ -28,7 +29,7 @@ import static com.ultramega.cabletiers.common.utils.CableTiersIdentifierUtil.cre
 import static com.ultramega.cabletiers.common.utils.CableTiersIdentifierUtil.createCableTiersTranslation;
 
 @Mixin(PatternGridScreen.class)
-public abstract class PatternGridScreenMixin extends AbstractGridScreen<PatternGridContainerMenu> implements SidedInput {
+public abstract class PatternGridScreenMixin extends AbstractGridScreen<AbstractPatternGridContainerMenu> implements SidedInput {
     @Unique
     private static final MutableComponent SIDED_INPUT = createCableTiersTranslation("gui", "pattern_grid.sided_input");
     @Unique
@@ -46,7 +47,7 @@ public abstract class PatternGridScreenMixin extends AbstractGridScreen<PatternG
     @Nullable
     private Button cabletiers$createSidedInputButton;
 
-    protected PatternGridScreenMixin(final PatternGridContainerMenu menu,
+    protected PatternGridScreenMixin(final AbstractPatternGridContainerMenu menu,
                                      final Inventory playerInventory,
                                      final Component title,
                                      final int bottomHeight,
@@ -58,6 +59,10 @@ public abstract class PatternGridScreenMixin extends AbstractGridScreen<PatternG
 
     @Inject(method = "init", at = @At("TAIL"))
     protected void init(final CallbackInfo ci) {
+        if (!(this.getMenu() instanceof PatternGridContainerMenu)) {
+            return;
+        }
+
         this.cabletiers$createSidedInputButton = new ExtendedCustomButton(
             this.leftPos + 124,
             (this.topPos + this.imageHeight - this.bottomHeight + 5 + 4 + 9) + (int) (CLEAR_BUTTON_SIZE * 1.5),

@@ -6,7 +6,7 @@ import com.ultramega.cabletiers.common.packet.s2c.SetSidedResourcesOnPatternGrid
 import com.ultramega.cabletiers.common.utils.PlayerInventoryGetter;
 
 import com.refinedmods.refinedstorage.common.Platform;
-import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridContainerMenu;
+import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.AbstractPatternGridContainerMenu;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -18,11 +18,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(targets = "com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridContainerMenu$3")
+@Mixin(targets = "com.refinedmods.refinedstorage.common.autocrafting.patterngrid.AbstractPatternGridContainerMenu$3")
 public final class InnerValidatedSlotMixin {
     @Shadow(aliases = "this$0", remap = false)
     @Final
-    private PatternGridContainerMenu patternGridContainerMenu;
+    private AbstractPatternGridContainerMenu patternGridContainerMenu;
 
     @Inject(method = "set", at = @At("TAIL"))
     private void set(final ItemStack stack, final CallbackInfo ci) {

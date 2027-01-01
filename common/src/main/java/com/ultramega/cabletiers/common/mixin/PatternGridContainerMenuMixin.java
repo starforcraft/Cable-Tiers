@@ -10,8 +10,8 @@ import com.ultramega.cabletiers.common.utils.PlayerInventoryGetter;
 
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.common.Platform;
-import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridBlockEntity;
-import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridContainerMenu;
+import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.AbstractPatternGridContainerMenu;
+import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGrid;
 import com.refinedmods.refinedstorage.common.grid.AbstractGridContainerMenu;
 import com.refinedmods.refinedstorage.common.grid.GridData;
 import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
@@ -33,11 +33,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import static com.ultramega.cabletiers.common.autocrafting.sidedinput.SidedInputUtil.isProcessingInputSlot;
 
-@Mixin(PatternGridContainerMenu.class)
+@Mixin(AbstractPatternGridContainerMenu.class)
 public abstract class PatternGridContainerMenuMixin extends AbstractGridContainerMenu implements SidedInput, ClearableSidedResource, PlayerInventoryGetter {
     @Shadow(remap = false)
     @Nullable
-    private PatternGridBlockEntity patternGrid;
+    private PatternGrid patternGrid;
 
     // This is only for client side
     @Unique

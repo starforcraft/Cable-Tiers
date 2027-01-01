@@ -9,7 +9,8 @@ import com.ultramega.cabletiers.common.registry.BlockEntities;
 import com.ultramega.cabletiers.common.utils.AbstractResourceContainerContainerAdapter;
 import com.ultramega.cabletiers.common.utils.ContentNames;
 
-import com.refinedmods.refinedstorage.api.network.impl.node.iface.InterfaceNetworkNode;
+import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
+import com.refinedmods.refinedstorage.api.network.impl.node.iface.InterfaceAutocraftingTask;
 import com.refinedmods.refinedstorage.api.network.impl.node.iface.InterfaceTransferResult;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -17,6 +18,7 @@ import com.refinedmods.refinedstorage.common.api.RefinedStorageApi;
 import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResourceKey;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceContainer;
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceContainerContents;
+import com.refinedmods.refinedstorage.common.autocrafting.OwnedAutocraftingTasksCodec;
 import com.refinedmods.refinedstorage.common.content.Items;
 import com.refinedmods.refinedstorage.common.iface.InterfaceData;
 import com.refinedmods.refinedstorage.common.support.FilterWithFuzzyMode;
@@ -31,7 +33,10 @@ import com.refinedmods.refinedstorage.common.upgrade.UpgradeContainer;
 import com.refinedmods.refinedstorage.common.upgrade.UpgradeDestinations;
 
 import java.util.List;
+import java.util.Map;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -54,6 +59,12 @@ public class TieredInterfaceBlockEntity extends AbstractBaseNetworkNodeContainer
     implements Clearable, NetworkNodeExtendedMenuProvider<InterfaceData> {
     private static final String TAG_EXPORT_ITEMS = "ei";
     private static final String TAG_UPGRADES = "upgr";
+    private static final String TAG_AUTOCRAFTING_TASKS = "autocraftingTasks";
+    private static final Codec<Map<TaskId, InterfaceAutocraftingTask>> AUTOCRAFTING_TASKS_CODEC =
+        OwnedAutocraftingTasksCodec.create(RecordCodecBuilder.mapCodec(instance -> instance.group(
+            Codec.INT.fieldOf("slot").forGetter(InterfaceAutocraftingTask::slot),
+            ResourceCodecs.NATIVE_CODEC.fieldOf("resource").forGetter(InterfaceAutocraftingTask::resource)
+        ).apply(instance, InterfaceAutocraftingTask::new)));
 
     private final UpgradeContainer upgradeContainer;
     private final FilterWithFuzzyMode filter;
@@ -72,13 +83,11 @@ public class TieredInterfaceBlockEntity extends AbstractBaseNetworkNodeContainer
         );
         this.tier = tier;
         this.mainNetworkNode.setTransferQuotaProvider((resource) -> TieredInterfaceBlockEntity.getTransferQuota(tier, resource));
+        this.mainNetworkNode.setAutocraftingTasksListener(this::setChanged);
         this.upgradeContainer = new UpgradeContainer(1, UpgradeDestinations.INTERFACE, (c, upgradeEnergyUsage) -> {
             final long baseEnergyUsage = tier.getEnergyUsage(CableType.INTERFACE);
             this.mainNetworkNode.setEnergyUsage(baseEnergyUsage + upgradeEnergyUsage);
-            final boolean autocrafting = c.has(Items.INSTANCE.getAutocraftingUpgrade());
-            this.mainNetworkNode.setOnMissingResources(autocrafting
-                ? new InterfaceNetworkNode.AutocraftOnMissingResources()
-                : InterfaceNetworkNode.OnMissingResources.EMPTY);
+            this.mainNetworkNode.setAutocrafting(c.has(Items.INSTANCE.getAutocraftingUpgrade()));
         }, this::setChanged);
         this.filter = FilterWithFuzzyMode.create(createFilterContainer(tier), this::setChanged);
         this.exportedResources = createExportedResourcesContainer(tier, this.filter);
@@ -143,12 +152,14 @@ public class TieredInterfaceBlockEntity extends AbstractBaseNetworkNodeContainer
         super.saveAdditional(output);
         output.store(TAG_EXPORT_ITEMS, ResourceCodecs.CONTAINER_CONTENTS_CODEC, ResourceContainerContents.of(this.exportedResources));
         output.store(TAG_UPGRADES, ItemContainerContents.CODEC, ItemContainerContents.fromItems(this.upgradeContainer.getItems()));
+        output.store(TAG_AUTOCRAFTING_TASKS, AUTOCRAFTING_TASKS_CODEC, this.mainNetworkNode.getAutocraftingTasks());
     }
 
     @Override
     public void loadAdditional(final ValueInput input) {
         input.read(TAG_EXPORT_ITEMS, ResourceCodecs.CONTAINER_CONTENTS_CODEC).ifPresent(this.exportedResources::load);
         input.read(TAG_UPGRADES, ItemContainerContents.CODEC).ifPresent(this.upgradeContainer::load);
+        input.read(TAG_AUTOCRAFTING_TASKS, AUTOCRAFTING_TASKS_CODEC).ifPresent(this.mainNetworkNode::setAutocraftingTasks);
         super.loadAdditional(input);
     }
 

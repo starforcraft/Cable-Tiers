@@ -43,7 +43,7 @@
     "fabricloader": "*",
     "fabric-api": "*",
     "minecraft": "~26.1",
-    "refinedstorage": ">=3.6.0",
+    "refinedstorage": ">=3.7.0",
     "java": ">=25",
     "cloth-config2": "*",
     "team_reborn_energy": "*"

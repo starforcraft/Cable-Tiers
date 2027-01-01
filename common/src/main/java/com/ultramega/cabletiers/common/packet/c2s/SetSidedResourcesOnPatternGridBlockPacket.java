@@ -5,15 +5,12 @@ import com.ultramega.cabletiers.common.autocrafting.sidedinput.SidedInputCodecs;
 import com.ultramega.cabletiers.common.autocrafting.sidedinput.SidedResourceAmount;
 import com.ultramega.cabletiers.common.mixin.PatternGridContainerMenuInvoker;
 
-import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridBlockEntity;
-import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridContainerMenu;
 import com.refinedmods.refinedstorage.common.support.packet.PacketContext;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -30,16 +27,9 @@ public record SetSidedResourcesOnPatternGridBlockPacket(List<Optional<SidedResou
     );
 
     public static void handle(final SetSidedResourcesOnPatternGridBlockPacket packet, final PacketContext ctx) {
-        if (ctx.getPlayer().containerMenu instanceof PatternGridContainerMenu gridContainerMenu) {
-            final PatternGridBlockEntity gridBlockEntity = ((PatternGridContainerMenuInvoker) gridContainerMenu).cabletiers$getPatternGrid();
-            if (gridBlockEntity == null) {
-                return;
-            }
-
-            final BlockPos pos = gridBlockEntity.getBlockPos();
-            if (ctx.getPlayer().level().getBlockEntity(pos) instanceof SidedInput sidedInputGridBlock) {
-                sidedInputGridBlock.cabletiers$setSidedResources(packet.sidedResources());
-            }
+        if (ctx.getPlayer().containerMenu instanceof PatternGridContainerMenuInvoker menu
+            && menu.cabletiers$getPatternGrid() instanceof SidedInput sidedInput) {
+            sidedInput.cabletiers$setSidedResources(packet.sidedResources());
         }
     }
 

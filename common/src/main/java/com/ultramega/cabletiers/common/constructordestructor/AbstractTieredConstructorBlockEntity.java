@@ -17,7 +17,9 @@ import com.refinedmods.refinedstorage.common.api.constructordestructor.Construct
 import com.refinedmods.refinedstorage.common.api.support.resource.ResourceTag;
 import com.refinedmods.refinedstorage.common.api.upgrade.UpgradeDestination;
 import com.refinedmods.refinedstorage.common.api.upgrade.UpgradeItem;
+import com.refinedmods.refinedstorage.common.autocrafting.OwnedAutocraftingTasksCodec;
 import com.refinedmods.refinedstorage.common.constructordestructor.ConstructorData;
+import com.refinedmods.refinedstorage.common.constructordestructor.ConstructorNetworkNode;
 import com.refinedmods.refinedstorage.common.content.Items;
 import com.refinedmods.refinedstorage.common.support.SchedulingModeType;
 import com.refinedmods.refinedstorage.common.support.containermenu.NetworkNodeExtendedMenuProvider;
@@ -46,6 +48,7 @@ import org.jspecify.annotations.Nullable;
 public class AbstractTieredConstructorBlockEntity extends AbstractTieredCableLikeBlockEntity<TieredConstructorNetworkNode>
     implements NetworkNodeExtendedMenuProvider<ConstructorData> {
     private static final String TAG_DROP_ITEMS = "di";
+    private static final String TAG_AUTOCRAFTING_TASKS = "autocraftingTasks";
 
     private final TieredSchedulingModeContainer schedulingModeContainer;
 
@@ -58,6 +61,7 @@ public class AbstractTieredConstructorBlockEntity extends AbstractTieredCableLik
             new TieredConstructorNetworkNode(tier),
             tier,
             CableType.CONSTRUCTOR);
+        this.mainNetworkNode.setAutocraftingTasksListener(this::setChanged);
         this.filter = TagFilterWithFuzzyMode.createAndListenForFilters(
             AdvancedResourceContainerImpl.createForFilter(tier),
             this::setChanged,
@@ -133,6 +137,18 @@ public class AbstractTieredConstructorBlockEntity extends AbstractTieredCableLik
     }
 
     @Override
+    public void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        output.store(TAG_AUTOCRAFTING_TASKS, OwnedAutocraftingTasksCodec.CODEC, this.mainNetworkNode.getAutocraftingTasks());
+    }
+
+    @Override
+    public void loadAdditional(final ValueInput input) {
+        input.read(TAG_AUTOCRAFTING_TASKS, OwnedAutocraftingTasksCodec.CODEC).ifPresent(this.mainNetworkNode::setAutocraftingTasks);
+        super.loadAdditional(input);
+    }
+
+    @Override
     public void writeConfiguration(final ValueOutput output) {
         super.writeConfiguration(output);
         output.putBoolean(TAG_DROP_ITEMS, this.dropItems);
@@ -153,6 +169,7 @@ public class AbstractTieredConstructorBlockEntity extends AbstractTieredCableLik
         super.initialize(level, direction);
         this.mainNetworkNode.setPlayerProvider(() -> this.getFakePlayer(level));
         this.mainNetworkNode.setStrategy(this.createStrategy(level, direction));
+        this.mainNetworkNode.setAutocrafting(this.upgradeContainer.has(Items.INSTANCE.getAutocraftingUpgrade()));
     }
 
     private ConstructorStrategy createStrategy(final ServerLevel serverLevel, final Direction direction) {
@@ -168,11 +185,7 @@ public class AbstractTieredConstructorBlockEntity extends AbstractTieredCableLik
                 this.dropItems
             ).stream())
             .toList();
-        final ConstructorStrategy strategy = new CompositeConstructorStrategy(strategies);
-        if (this.upgradeContainer.has(Items.INSTANCE.getAutocraftingUpgrade())) {
-            return new AutocraftOnMissingResourcesConstructorStrategy(strategy);
-        }
-        return strategy;
+        return new CompositeConstructorStrategy(strategies);
     }
 
     @Override
@@ -208,7 +221,7 @@ public class AbstractTieredConstructorBlockEntity extends AbstractTieredCableLik
         );
     }
 
-    private ExportingIndicator toExportingIndicator(final ConstructorStrategy.@Nullable Result result) {
+    private ExportingIndicator toExportingIndicator(final ConstructorNetworkNode.@Nullable Result result) {
         return switch (result) {
             case RESOURCE_MISSING -> ExportingIndicator.RESOURCE_MISSING;
             case AUTOCRAFTING_STARTED -> ExportingIndicator.AUTOCRAFTING_WAS_STARTED;
