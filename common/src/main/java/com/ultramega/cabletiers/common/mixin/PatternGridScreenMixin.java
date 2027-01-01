@@ -71,7 +71,12 @@ public abstract class PatternGridScreenMixin extends AbstractGridScreen<Abstract
             SIDED_INPUT_BUTTON_SPRITES,
             _ -> {
                 if (this.getMenu() instanceof SidedInput sidedInput) {
-                    Minecraft.getInstance().setScreen(new SidedInputScreen(this.getMenu(), this.title, sidedInput.cabletiers$getSidedResources()));
+                    Minecraft.getInstance().setScreen(new SidedInputScreen(
+                        this,
+                        () -> this.topPos + this.imageHeight - this.bottomHeight,
+                        this.getMenu(),
+                        sidedInput.cabletiers$getSidedResources()
+                    ));
                 }
             },
             SIDED_INPUT,

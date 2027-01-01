@@ -6,7 +6,6 @@ import com.ultramega.cabletiers.common.utils.ResourceSlotRendering;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.common.Platform;
 import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.AbstractPatternGridContainerMenu;
-import com.refinedmods.refinedstorage.common.autocrafting.patterngrid.PatternGridScreen;
 import com.refinedmods.refinedstorage.common.grid.screen.AbstractGridScreen;
 import com.refinedmods.refinedstorage.common.support.Colors;
 import com.refinedmods.refinedstorage.common.support.containermenu.ResourceSlot;
@@ -17,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.IntSupplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -45,6 +45,7 @@ public class SidedInputScreen extends Screen {
     private static final Identifier DIRECTION_BUTTON = createIdentifier("widget/side_button/base");
     private static final Identifier DIRECTION_BUTTON_HOVERED = createIdentifier("widget/side_button/hovered");
     private static final Identifier DIRECTION_BUTTON_OVERLAY = createIdentifier("widget/side_button/hover_overlay");
+    private static final Identifier DIRECTION_BUTTON_DISABLED = createIdentifier("widget/generic_small_button_disabled");
 
     private static final MutableComponent NONE = createCableTiersTranslation("gui", "omni_side_pattern_grid.none");
     private static final MutableComponent DOWN = createCableTiersTranslation("gui", "omni_side_pattern_grid.down");
@@ -56,9 +57,14 @@ public class SidedInputScreen extends Screen {
 
     private static final int DIRECTION_SIZE = 14;
     private static final int INDIVIDUAL_SLOT_SIZE = 18;
+    private static final int DIRECTION_TEXT_COLOR = 0xFFFFFFFF;
+    private static final int DIRECTION_TEXT_COLOR_DISABLED = 0xFFA0A0A0;
 
+    private static final int OFFSCREEN_MOUSE = -1000;
+
+    private final Screen parent;
+    private final IntSupplier patternAreaTop;
     private final AbstractPatternGridContainerMenu gridContainerMenu;
-    private final Component gridTitle;
     private final List<ResourceSlot> processingInputSlots = new ArrayList<>();
     @Nullable
     private List<Component> tooltip = new ArrayList<>();
@@ -76,12 +82,14 @@ public class SidedInputScreen extends Screen {
     private int leftPos;
     private int topPos;
 
-    public SidedInputScreen(final AbstractPatternGridContainerMenu gridContainerMenu,
-                            final Component gridTitle,
+    public SidedInputScreen(final Screen parent,
+                            final IntSupplier patternAreaTop,
+                            final AbstractPatternGridContainerMenu gridContainerMenu,
                             final List<Optional<SidedResourceAmount>> sidedResources) {
         super(Component.empty());
+        this.parent = parent;
+        this.patternAreaTop = patternAreaTop;
         this.gridContainerMenu = gridContainerMenu;
-        this.gridTitle = gridTitle;
 
         for (int i = 0; i < gridContainerMenu.getResourceSlots().size(); ++i) {
             final ResourceSlot slot = gridContainerMenu.getResourceSlots().get(i);
@@ -107,11 +115,22 @@ public class SidedInputScreen extends Screen {
     }
 
     @Override
+    public void added() {
+        super.added();
+        this.parent.clearFocus();
+    }
+
+    @Override
     protected void init() {
         super.init();
 
+        if (this.parent.width != this.width || this.parent.height != this.height) {
+            this.parent.resize(this.width, this.height);
+        }
+
         this.leftPos = (this.width - this.imageWidth) / 2;
-        this.topPos = (this.height - this.imageHeight) / 2;
+        // Sit above the pattern area so the processing inputs stay visible
+        this.topPos = Math.max(0, this.patternAreaTop.getAsInt() - this.imageHeight);
 
         this.scrollbar = this.createScrollbar();
         this.updateScrollbarMaxOffset();
@@ -120,7 +139,11 @@ public class SidedInputScreen extends Screen {
 
     @Override
     public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+        this.parent.extractBackground(graphics, OFFSCREEN_MOUSE, OFFSCREEN_MOUSE, a);
+        graphics.nextStratum();
+        this.parent.extractRenderState(graphics, OFFSCREEN_MOUSE, OFFSCREEN_MOUSE, a);
+        graphics.nextStratum();
+        this.extractTransparentBackground(graphics);
         graphics.blit(GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
     }
 
@@ -187,11 +210,11 @@ public class SidedInputScreen extends Screen {
                 final int x = slotX + 4 + (DIRECTION_SIZE * (j + 2));
                 final int y = slotY + 1;
 
-                final boolean isEmpty = slot.isEmpty();
-                final boolean isHovered = mouseInsideViewport && this.isHovering(x + 1, y + 1, DIRECTION_SIZE - 2, DIRECTION_SIZE - 2, mouseX, mouseY);
+                final boolean isEnabled = !slot.isEmpty();
+                final boolean isHovered = isEnabled && mouseInsideViewport && this.isHovering(x + 1, y + 1, DIRECTION_SIZE - 2, DIRECTION_SIZE - 2, mouseX, mouseY);
                 final boolean isClicked = selectedDirection == null ? j == -1 : j == selectedDirection.ordinal();
 
-                if (this.renderDirectionButton(graphics, x, y, shortName, isEmpty, isHovered, isClicked)) {
+                if (this.renderDirectionButton(graphics, x, y, shortName, isEnabled, isHovered, isClicked)) {
                     anyHovered = true;
                     this.tooltip = List.of(name);
                     this.hoveringDirectionRow = i;
@@ -211,15 +234,21 @@ public class SidedInputScreen extends Screen {
                                           final int x,
                                           final int y,
                                           final String text,
-                                          final boolean isEmpty,
+                                          final boolean isEnabled,
                                           final boolean isHovered,
                                           final boolean isClicked) {
-        graphics.blitSprite(GUI_TEXTURED, (!isEmpty && (isHovered || isClicked)) ? DIRECTION_BUTTON_HOVERED : DIRECTION_BUTTON, x, y, DIRECTION_SIZE, DIRECTION_SIZE);
+        final Identifier sprite;
+        if (!isEnabled) {
+            sprite = DIRECTION_BUTTON_DISABLED;
+        } else {
+            sprite = isHovered || isClicked ? DIRECTION_BUTTON_HOVERED : DIRECTION_BUTTON;
+        }
+        graphics.blitSprite(GUI_TEXTURED, sprite, x, y, DIRECTION_SIZE, DIRECTION_SIZE);
 
         final int textWidth = this.font.width(text);
         final int textX = x + (DIRECTION_SIZE - textWidth) / 2;
         final int textY = y + (DIRECTION_SIZE - this.font.lineHeight) / 2 + 1;
-        graphics.text(this.font, text, textX, textY, 0xFFFFFFFF);
+        graphics.text(this.font, text, textX, textY, isEnabled ? DIRECTION_TEXT_COLOR : DIRECTION_TEXT_COLOR_DISABLED);
 
         if (isHovered) {
             graphics.blitSprite(GUI_TEXTURED, DIRECTION_BUTTON_OVERLAY, x, y, DIRECTION_SIZE, DIRECTION_SIZE, 0.5F);
@@ -318,29 +347,12 @@ public class SidedInputScreen extends Screen {
     }
 
     private ScrollbarWidget createScrollbar() {
-        final ScrollbarWidget s = new ScrollbarWidget(
+        return new ScrollbarWidget(
             this.leftPos + 127,
             this.topPos + 6,
             ScrollbarWidget.Type.SMALL,
             88
         );
-        s.setListener(offset -> this.onScrollbarChanged((int) offset));
-        return s;
-    }
-
-    private void onScrollbarChanged(final int offset) {
-        final int scrollbarOffset = (this.scrollbar != null && this.scrollbar.isSmoothScrolling())
-            ? offset
-            : offset * INDIVIDUAL_SLOT_SIZE;
-        for (int i = 0; i < this.processingInputSlots.size(); ++i) {
-            final int slotY = this.topPos
-                + 3
-                + 10
-                + (i * INDIVIDUAL_SLOT_SIZE)
-                - scrollbarOffset
-                - this.topPos;
-            Platform.INSTANCE.setSlotY(this.processingInputSlots.get(i), slotY);
-        }
     }
 
     private void setSidedInputPatternData() {
@@ -372,6 +384,9 @@ public class SidedInputScreen extends Screen {
             }
         }
 
+        if (this.gridContainerMenu instanceof SidedInput sidedInput) {
+            sidedInput.cabletiers$setSidedResources(new ArrayList<>(sidedResources));
+        }
         Platform.INSTANCE.sendPacketToServer(new SetSidedResourcesOnPatternGridBlockPacket(sidedResources));
     }
 
@@ -394,10 +409,7 @@ public class SidedInputScreen extends Screen {
 
     @Override
     public void onClose() {
-        final Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) {
-            mc.setScreen(new PatternGridScreen(this.gridContainerMenu, mc.player.getInventory(), this.gridTitle));
-        }
+        Minecraft.getInstance().setScreen(this.parent);
     }
 
     private void playClickSound() {
