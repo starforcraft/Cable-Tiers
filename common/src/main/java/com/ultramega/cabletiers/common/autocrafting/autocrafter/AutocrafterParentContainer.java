@@ -37,13 +37,12 @@ class AutocrafterParentContainer implements ParentContainer {
 
     @Override
     public void taskRemoved(final Task task) {
-        this.blockEntity.completedOrCancelledTask(task);
         this.blockEntity.setChanged();
     }
 
     @Override
     public void taskCompleted(final Task task) {
-        this.blockEntity.completedOrCancelledTask(task);
+        // no op
     }
 
     @Override

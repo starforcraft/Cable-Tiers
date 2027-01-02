@@ -16,7 +16,6 @@ import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSink;
 import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSink.Result;
 import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkId;
 import com.refinedmods.refinedstorage.api.autocrafting.task.StepBehavior;
-import com.refinedmods.refinedstorage.api.autocrafting.task.Task;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.autocrafting.AutocraftingNetworkComponent;
@@ -702,9 +701,5 @@ public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContain
         if (this.lockMode == LockMode.LOCK_UNTIL_ALL_OUTPUTS_ARE_RECEIVED && this.locked) {
             this.setLocked(false);
         }
-    }
-
-    public void completedOrCancelledTask(final Task task) {
-        this.mainNetworkNode.removeRequestedResourceFilter(task);
     }
 }
