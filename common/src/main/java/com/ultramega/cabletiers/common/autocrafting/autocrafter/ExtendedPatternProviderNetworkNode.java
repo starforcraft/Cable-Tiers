@@ -1,11 +1,12 @@
 package com.ultramega.cabletiers.common.autocrafting.autocrafter;
 
-import com.ultramega.cabletiers.common.mixin.InvokerAbstractTaskPattern;
 import com.ultramega.cabletiers.common.mixin.InvokerTaskImpl;
 
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
+import com.refinedmods.refinedstorage.api.autocrafting.PatternType;
 import com.refinedmods.refinedstorage.api.autocrafting.task.Task;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
+import com.refinedmods.refinedstorage.api.network.autocrafting.AutocraftingNetworkComponent;
 import com.refinedmods.refinedstorage.api.network.impl.node.patternprovider.PatternProviderNetworkNode;
 import com.refinedmods.refinedstorage.api.network.node.NetworkNodeActor;
 import com.refinedmods.refinedstorage.api.network.node.importer.ImporterTransferStrategy;
@@ -15,9 +16,7 @@ import com.refinedmods.refinedstorage.api.resource.filter.Filter;
 import com.refinedmods.refinedstorage.api.resource.filter.FilterMode;
 import com.refinedmods.refinedstorage.api.storage.Actor;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -32,9 +31,8 @@ public class ExtendedPatternProviderNetworkNode extends PatternProviderNetworkNo
     private final Map<Integer, List<ResourceAmount>> patternOutputs = new HashMap<>();
     private final Filter patternOutputFilter = new Filter();
 
-    private final List<ResourceKey> requestedResources = new ArrayList<>();
+    private final Map<TaskId, RequestedResources> requestedResources = new HashMap<>();
     private final Filter requestedResourceFilter = new Filter();
-    private final Map<TaskId, Set<ResourceKey>> requestedResourcesDeep = new HashMap<>();
     private final Filter requestedResourceFilterDeep = new Filter();
 
     private final Actor actor = new NetworkNodeActor(this);
@@ -63,6 +61,9 @@ public class ExtendedPatternProviderNetworkNode extends PatternProviderNetworkNo
         if (mode == null || mode == ImportMode.DONT_IMPORT) {
             return;
         }
+        if (mode == ImportMode.IMPORT_REQUESTED_RESOURCES || mode == ImportMode.IMPORT_REQUESTED_RESOURCES_DEEP) {
+            updateRequestedResources(network.getComponent(AutocraftingNetworkComponent.class));
+        }
 
         final Filter filter = switch (mode) {
             case IMPORT_EVERYTHING -> emptyFilter;
@@ -71,97 +72,61 @@ public class ExtendedPatternProviderNetworkNode extends PatternProviderNetworkNo
             case IMPORT_REQUESTED_RESOURCES_DEEP -> requestedResourceFilterDeep;
             default -> null;
         };
-
         if (filter != null) {
-            if (removeCompletedPatternsFromRequestedResourcesDeep()) {
-                return;
-            }
-
             transferStrategy.transfer(filter, actor, network);
         }
     }
 
-    @Override
-    public void addTask(final Task task) {
-        super.addTask(task);
-
-        requestedResources.add(task.getResource());
-        requestedResourceFilter.setFilters(new HashSet<>(requestedResources));
-
-        final Set<ResourceKey> resources = collectAllPatternOutputs(task);
-        requestedResourcesDeep.put(task.getId(), resources);
-        updateDeepFilter();
-    }
-
-    public void removeRequestedResourceFilter(final Task task) {
-        requestedResources.remove(task.getResource());
-        requestedResourceFilter.setFilters(new HashSet<>(requestedResources));
-
-        requestedResourcesDeep.remove(task.getId());
-        updateDeepFilter();
-    }
-
-    private Set<ResourceKey> collectAllPatternOutputs(final Task task) {
-        if (task instanceof InvokerTaskImpl taskImpl) {
-            final Set<ResourceKey> resources = new HashSet<>();
-            taskImpl.cabletiers$getPatterns().keySet().forEach(pattern ->
-                pattern.layout().outputs().forEach(resource ->
-                    resources.add(resource.resource())
-                )
-            );
-            return resources;
+    private void updateRequestedResources(final AutocraftingNetworkComponent autocrafting) {
+        if (!(autocrafting instanceof NetworkTasks networkTasks)) {
+            return;
         }
-        return Set.of();
-    }
+        final Map<TaskId, Task> tasks = networkTasks.cabletiers$getTasks();
 
-    private void updateDeepFilter() {
-        final Set<ResourceKey> mergedResources = requestedResourcesDeep.values().stream()
-            .flatMap(Set::stream)
-            .collect(Collectors.toSet());
-        requestedResourceFilterDeep.setFilters(mergedResources);
-    }
-
-    private boolean removeCompletedPatternsFromRequestedResourcesDeep() {
-        boolean changed = false;
-
-        for (final Task task : getTasks()) {
+        boolean changed = requestedResources.keySet().retainAll(tasks.keySet());
+        for (final Task task : tasks.values()) {
             if (!(task instanceof InvokerTaskImpl taskImpl)) {
                 continue;
             }
-
-            final TaskId taskId = task.getId();
-            final Set<ResourceKey> trackedResources = requestedResourcesDeep.get(taskId);
-
-            if (trackedResources == null || trackedResources.isEmpty()) {
-                continue;
-            }
-
-            final Set<ResourceKey> toRemove = new HashSet<>();
-
-            for (final InvokerAbstractTaskPattern taskPattern : taskImpl.cabletiers$getCompletedPatterns()) {
-                for (final ResourceAmount output : taskPattern.cabletiers$getPattern().layout().outputs()) {
-                    final ResourceKey resource = output.resource();
-                    if (trackedResources.contains(resource)) {
-                        toRemove.add(resource);
-                    }
-                }
-            }
-
-            if (!toRemove.isEmpty()) {
-                trackedResources.removeAll(toRemove);
+            // A task only ever loses patterns (once they are completed), so as long as the count is the same, nothing has changed
+            final Set<Pattern> activePatterns = taskImpl.cabletiers$getPatterns().keySet();
+            final RequestedResources current = requestedResources.get(task.getId());
+            if (current == null || current.activePatternCount() != activePatterns.size()) {
+                requestedResources.put(task.getId(), collectRequestedResources(task, activePatterns));
                 changed = true;
-
-                if (trackedResources.isEmpty()) {
-                    requestedResourcesDeep.remove(taskId);
-                }
             }
         }
 
         if (changed) {
-            updateDeepFilter();
+            updateRequestedResourceFilters();
         }
+    }
 
-        return changed;
+    /**
+     * A task only runs in the autocrafter that has the pattern of the final product. The sub-ingredients can be crafted by any other
+     * autocrafter in the network, so for tasks running elsewhere we only look at the resources that our own patterns output.
+     */
+    private RequestedResources collectRequestedResources(final Task task, final Set<Pattern> activePatterns) {
+        final boolean ownTask = getTasks().contains(task);
+        final Set<ResourceKey> activeOutputs = activePatterns.stream()
+            .map(Pattern::layout)
+            .filter(layout -> ownTask || layout.type() == PatternType.EXTERNAL)
+            .flatMap(layout -> layout.outputs().stream())
+            .map(ResourceAmount::resource)
+            .filter(resource -> ownTask || patternOutputFilter.isAllowed(resource))
+            .collect(Collectors.toSet());
+        final boolean importsFinalProduct = ownTask || activeOutputs.contains(task.getResource());
+        return new RequestedResources(activePatterns.size(), importsFinalProduct ? task.getResource() : null, activeOutputs);
+    }
+
+    private void updateRequestedResourceFilters() {
+        requestedResourceFilter.setFilters(requestedResources.values().stream()
+            .map(RequestedResources::finalProduct)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet()));
+        requestedResourceFilterDeep.setFilters(requestedResources.values().stream()
+            .flatMap(resources -> resources.activeOutputs().stream())
+            .collect(Collectors.toSet()));
     }
 
     public void setTransferStrategy(final ImporterTransferStrategy transferStrategy) {
@@ -176,9 +141,16 @@ public class ExtendedPatternProviderNetworkNode extends PatternProviderNetworkNo
             .map(ResourceAmount::resource)
             .collect(Collectors.toSet());
         patternOutputFilter.setFilters(filters);
+
+        // These depend on our pattern outputs, they will be collected again the next time we import
+        requestedResources.clear();
+        updateRequestedResourceFilters();
     }
 
     public void setImportMode(final Supplier<ImportMode> importMode) {
         this.importMode = importMode;
+    }
+
+    private record RequestedResources(int activePatternCount, @Nullable ResourceKey finalProduct, Set<ResourceKey> activeOutputs) {
     }
 }

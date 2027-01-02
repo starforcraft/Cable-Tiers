@@ -786,8 +786,4 @@ public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContain
             setLocked(false);
         }
     }
-
-    public void completedOrCancelledTask(final Task task) {
-        mainNetworkNode.removeRequestedResourceFilter(task);
-    }
 }

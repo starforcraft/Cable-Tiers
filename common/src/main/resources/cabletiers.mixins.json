@@ -7,6 +7,7 @@
   "mixins": [
     "MixinAbstractBaseBlock",
     "MixinAutocrafterBlockEntity",
+    "MixinAutocraftingNetworkComponentImpl",
     "MixinPatternGridBlockEntity",
     "MixinPatternGridContainerMenu",
     "MixinAbstractExternalStorageBlockEntity",
@@ -17,7 +18,6 @@
     "InvokerActionButton",
     "InvokerLockMode",
     "InvokerResourceContainerImpl",
-    "InvokerAbstractTaskPattern",
     "InvokerTaskImpl"
   ],
   "client": [
