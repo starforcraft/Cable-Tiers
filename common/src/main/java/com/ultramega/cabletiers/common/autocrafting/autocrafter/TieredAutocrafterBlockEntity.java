@@ -13,9 +13,6 @@ import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
 import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSink.Result;
 import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkKey;
 import com.refinedmods.refinedstorage.api.autocrafting.task.StepBehavior;
-import com.refinedmods.refinedstorage.api.autocrafting.task.Task;
-import com.refinedmods.refinedstorage.api.autocrafting.task.TaskImpl;
-import com.refinedmods.refinedstorage.api.autocrafting.task.TaskSnapshot;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.autocrafting.AutocraftingNetworkComponent;
@@ -32,6 +29,7 @@ import com.refinedmods.refinedstorage.common.api.support.network.InWorldNetworkN
 import com.refinedmods.refinedstorage.common.autocrafting.PatternInventory;
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.InWorldExternalPatternSinkKey;
 import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.LockMode;
+import com.refinedmods.refinedstorage.common.autocrafting.autocrafter.TaskPersistence;
 import com.refinedmods.refinedstorage.common.content.Items;
 import com.refinedmods.refinedstorage.common.support.AbstractDirectionalBlock;
 import com.refinedmods.refinedstorage.common.support.BlockEntityWithDrops;
@@ -60,8 +58,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamEncoder;
@@ -78,8 +74,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static com.refinedmods.refinedstorage.common.support.AbstractDirectionalBlock.tryExtractDirection;
-import static com.ultramega.cabletiers.common.autocrafting.autocrafter.TaskSnapshotPersistence.decodeSnapshot;
-import static com.ultramega.cabletiers.common.autocrafting.autocrafter.TaskSnapshotPersistence.encodeSnapshot;
 import static com.ultramega.cabletiers.common.importer.AbstractTieredImporterBlockEntity.createStrategy;
 
 public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContainerBlockEntity<ExtendedPatternProviderNetworkNode>
@@ -92,7 +86,6 @@ public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContain
     private static final String TAG_PATTERNS = "patterns";
     private static final String TAG_LOCK_MODE = "lm";
     private static final String TAG_PRIORITY = "pri";
-    private static final String TAG_TASKS = "tasks";
     private static final String TAG_VISIBLE_TO_THE_AUTOCRAFTER_MANAGER = "vaum";
     private static final String TAG_IMPORT_MODE = "im";
     private static final String TAG_LOCKED = "locked";
@@ -154,6 +147,7 @@ public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContain
         this.mainNetworkNode.setSinkKeyProvider(this);
         this.mainNetworkNode.setSink(this);
         this.mainNetworkNode.setListener(this);
+        this.mainNetworkNode.setTaskContainerListener(this::setChanged);
         this.mainNetworkNode.onAddedIntoContainer(new AutocrafterParentContainer(this));
     }
 
@@ -277,17 +271,7 @@ public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContain
         tag.put(TAG_UPGRADES, ContainerUtil.write(upgradeContainer, provider));
         tag.putBoolean(TAG_LOCKED, locked);
         tag.putBoolean(TAG_WAS_POWERED, wasPowered);
-        final ListTag tasks = new ListTag();
-        for (final Task task : mainNetworkNode.getTasks()) {
-            if (task instanceof TaskImpl taskImpl) {
-                try {
-                    tasks.add(encodeSnapshot(taskImpl.createSnapshot()));
-                } catch (final Exception e) {
-                    LOGGER.error("Error while saving task {} {}", task.getResource(), task.getAmount(), e);
-                }
-            }
-        }
-        tag.put(TAG_TASKS, tasks);
+        TaskPersistence.save(tag, mainNetworkNode.getTasks());
     }
 
     @Override
@@ -307,18 +291,7 @@ public class TieredAutocrafterBlockEntity extends AbstractBaseNetworkNodeContain
         if (tag.contains(TAG_UPGRADES)) {
             ContainerUtil.read(tag.getCompound(TAG_UPGRADES), upgradeContainer, provider);
         }
-        if (tag.contains(TAG_TASKS)) {
-            final ListTag tasks = tag.getList(TAG_TASKS, Tag.TAG_COMPOUND);
-            for (int i = 0; i < tasks.size(); ++i) {
-                final CompoundTag taskTag = tasks.getCompound(i);
-                try {
-                    final TaskSnapshot snapshot = decodeSnapshot(taskTag);
-                    mainNetworkNode.addTask(new TaskImpl(snapshot));
-                } catch (final Exception e) {
-                    LOGGER.error("Error while loading task, skipping", e);
-                }
-            }
-        }
+        TaskPersistence.load(tag, mainNetworkNode::addTask);
         if (tag.contains(TAG_LOCKED)) {
             locked = tag.getBoolean(TAG_LOCKED);
         }
